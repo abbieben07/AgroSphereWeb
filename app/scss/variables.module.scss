@@ -1,0 +1,23 @@
+// Bootstrap Color Scheme
+@use './variables' as *;
+
+:export {
+	light: $light;
+	dark: $dark;
+	primary: $primary;
+	secondary: $secondary;
+	info: $info;
+	success: $success;
+	warning: $warning;
+	danger: $danger;
+
+	accent-1: $accent-1;
+	accent-2: $accent-2;
+	accent-3: $accent-3;
+	accent-4: $accent-4;
+	accent-5: $accent-5;
+
+	primaryDark: $primary-dark;
+	primaryDarker: $primary-darker;
+	primaryFaint: $primary-faint;
+}

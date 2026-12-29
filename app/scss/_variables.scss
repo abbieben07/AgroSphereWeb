@@ -1,0 +1,72 @@
+// Bootstrap Color Scheme - GHG Registry Eco Theme (Regenerated)
+
+// Base neutrals
+$light: #f9faf9; // Very light eco-neutral background
+$dark: #0d1f12; // Deep forest green for strong contrast
+
+// Core brand colors
+$primary: #2f7a3b; // Eco green - main brand
+$secondary: #4e5d5b; // Cool muted grey-green - neutral grounding
+$info: #0396c9; // Sky blue - data & reporting
+$success: #4caf50; // Verified compliance green
+$warning: #ffb300; // Sunflower amber - caution
+$danger: #d32f2f; // Emission red - alerts
+
+// Accent palette (climate & eco tones)
+$accent-1: #00695c; // Teal - water, audit/process
+$accent-2: #1a5e2a; // Forest canopy - strong eco emphasis
+$accent-3: #9ccc65; // Fresh leaf - progress visuals
+$accent-4: #cddc39; // Lichen/olive - balance/neutral
+$accent-5: #e8f5e9; // Pale green - gentle highlights
+$accent-6: #8d6e63; // Earth brown - land use context
+$accent-7: #ff7043; // Coral orange - engagement & alerts
+$accent-8: #26c6da; // Clear cyan - air quality/data viz
+$accent-9: #607d8b; // Blue-grey - industrial/neutral
+$accent-10: #fafafa; // Ultra-light neutral background
+
+// Neutrals for text and structure
+//$muted: #6d6d6d; // Muted grey text
+//$border: #e0e0e0; // Subtle grey borders
+
+// Derived tones for states and hovers
+$primary-dark: darken($primary, 12%);
+$primary-darker: darken($primary, 22%);
+$primary-faint: #edf7ed; // Light eco background for cards/forms
+
+// Bootstrap theme-colors map
+$theme-colors: (
+	'primary': $primary,
+	'secondary': $secondary,
+	'success': $success,
+	'info': $info,
+	'warning': $warning,
+	'danger': $danger,
+	'light': $light,
+	'dark': $dark,
+	//'muted': $muted,
+	//'border': $border,
+	'accent-1': $accent-1,
+	'accent-2': $accent-2,
+	'accent-3': $accent-3,
+	'accent-4': $accent-4,
+	'accent-5': $accent-5,
+	'accent-6': $accent-6,
+	'accent-7': $accent-7,
+	'accent-8': $accent-8,
+	'accent-9': $accent-9,
+	'accent-10': $accent-10,
+) !default;
+
+// Runtime CSS variables
+:root {
+	--bs-accent-1: #{$accent-1};
+	--bs-accent-2: #{$accent-2};
+	--bs-accent-3: #{$accent-3};
+	--bs-accent-4: #{$accent-4};
+	--bs-accent-5: #{$accent-5};
+	--bs-accent-6: #{$accent-6};
+	--bs-accent-7: #{$accent-7};
+	--bs-accent-8: #{$accent-8};
+	--bs-accent-9: #{$accent-9};
+	--bs-accent-10: #{$accent-10};
+}

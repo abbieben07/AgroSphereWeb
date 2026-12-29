@@ -1,0 +1,32 @@
+{
+  "servers": {
+    "nuxt": {
+      "type": "http",
+      "url": "https://nuxt.com/mcp"
+    },
+    "smartbear": {
+			"envFile": "${workspaceFolder}/.env.development",
+			"type": "stdio",
+			"command": "npx",
+			"args": ["-y", "@smartbear/mcp@latest"],
+			"env": {
+				"BUGSNAG_AUTH_TOKEN": "${input:bugsnag_auth_token}",
+				"BUGSNAG_PROJECT_API_KEY": "${input:bugsnag_project_api_key}"
+			}
+		}
+	},
+	"inputs": [
+		{
+			"id": "bugsnag_auth_token",
+			"description": "BugSnag Auth Token - leave blank to disable BugSnag tools",
+			"password": true,
+			"type": "promptString"
+		},
+		{
+			"id": "bugsnag_project_api_key",
+			"description": "BugSnag Project API Key - for single project interactions",
+			"password": false,
+			"type": "promptString"
+		}
+	]
+}

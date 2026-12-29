@@ -1,0 +1,39 @@
+//@import "bootstrap";
+
+$bootstrap-icons-font-src:
+	url('bootstrap-icons/font/fonts/bootstrap-icons.woff2?30af91bf14e37666a085fb8a161ff36d') format('woff2'),
+	url('bootstrap-icons/font/fonts/bootstrap-icons.woff?30af91bf14e37666a085fb8a161ff36d') format('woff');
+@import 'bootstrap-icons/font/bootstrap-icons';
+
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+$fa-font-path: '@fortawesome/fontawesome-free/webfonts';
+@import '@fortawesome/fontawesome-free/scss/fontawesome';
+//@import '@fortawesome/fontawesome-free/scss/v4-shims';
+@import '@fortawesome/fontawesome-free/scss/solid';
+@import '@fortawesome/fontawesome-free/scss/brands';
+@import '@fortawesome/fontawesome-free/scss/regular';
+//@import '@fortawesome/fontawesome-free/scss/v4-shims';
+//@import '@fortawesome/fontawesome-free/scss/fa';
+
+$simple-line-font-path: 'simple-line-icons/fonts/';
+@import 'simple-line-icons/scss/simple-line-icons';
+$mdi-font-path: '@mdi/font/fonts';
+@import '@mdi/font/scss/materialdesignicons';
+
+@import '../scss/variables';
+@import '../theme/scss/main';
+@import 'nprogress/nprogress.css';
+
+/* Enter and leave animations can use different */
+/* durations and timing functions.              */
+.slide-fade-enter-active {
+	transition: all 0.3s ease;
+}
+.slide-fade-leave-active {
+	transition: all 0.8s cubic-bezier(1, 0.5, 0.8, 1);
+}
+.slide-fade-enter, .slide-fade-leave-to
+  /* .slide-fade-leave-active below version 2.1.8 */ {
+	transform: translateX(10px);
+	opacity: 0;
+}

@@ -1,0 +1,124 @@
+<template>
+    <div>
+        <div ref="view" class="map rounded" />
+        <div class="d-flex flex-column flex-md-row gap-3 mt-3 w-100 align-items-center">
+            <Input type="number" label="Longitude" v-model="value.longitude" class="w-100" />
+            <button class="btn btn-primary" type="button" :disabled="!has_live_location">
+                <i class="fas fa-location" @click="onGetLocation" /></button>
+            <Input type="number" label="Latitude" v-model="value.latitude" class="w-100" />
+        </div>
+        <slot name="error" />
+    </div>
+</template>
+
+<script lang="ts">
+import { importLibrary, setOptions } from '@googlemaps/js-api-loader'
+import { useGeolocation } from '@vueuse/core'
+import LocationPicker from 'location-picker'
+import { Component, Model, Ref, Setup, toNative, Vue, Watch } from 'vue-facing-decorator'
+import Input from './Input.vue'
+
+@Component({
+    components: {
+        Input
+    },
+    emits: ['update:modelValue'],
+})
+class Location extends Vue {
+    picker!: LocationPicker
+
+    @Ref('view')
+    readonly view!: HTMLDivElement
+
+    @Model({ type: Object })
+    value!: { latitude: number; longitude: number }
+
+    @Setup(() => useGeolocation())
+    readonly geolocation !: ReturnType<typeof useGeolocation>
+
+    get location() {
+        return this.picker?.getMarkerPosition()
+    }
+
+    onChange({ lat, lng }: { lat: number, lng: number }) {
+        this.value = {
+            latitude: lat,
+            longitude: lng,
+        }
+    }
+
+    @Watch('value', { deep: true })
+    onValueChanged() {
+        if (this.value) {
+            this.picker.setLocation(Number(this.value.latitude), Number(this.value.longitude))
+        }
+    }
+
+    get has_live_location() {
+        return this.geolocation.isSupported && !!this.geolocation.locatedAt.value
+    }
+
+    get live_location() {
+        if (!this.has_live_location) {
+            return {
+                latitude: null,
+                longitude: null
+            }
+        }
+        return {
+            latitude: this.geolocation.coords.value?.latitude,
+            longitude: this.geolocation.coords.value?.longitude
+        }
+
+    }
+
+    mounted() {
+        this.geolocation.resume()
+        console.log(this.geolocation.coords.value?.latitude, this.geolocation.coords.value?.longitude)
+        setOptions({ key: import.meta.env.VITE_GOOGLE_MAPS_API_KEY, libraries: ['core', 'maps'] })
+        importLibrary('maps').then((Map) => {
+            this.picker = new LocationPicker(this.view, {
+                setCurrentPosition: true,
+                //useAdvancedMarker: true,
+                lat: this.value?.latitude ?? this.live_location.latitude ?? 6.605874,
+                lng: this.value?.longitude ?? this.live_location.longitude ?? 3.349149,
+            })
+            this.picker.map.addListener('idle', () => this.onChange(this.picker.getMarkerPosition()))
+        })
+    }
+
+
+    updated() {
+        if (this.value) {
+            this.picker.setLocation(this.value.latitude, this.value.longitude)
+        }
+    }
+
+    unmounted() {
+        this.geolocation.pause()
+        this.picker.destroy()
+    }
+
+    onGetLocation(e) {
+        e.preventDefault()
+        this.value = {
+            longitude: this.geolocation.coords.value.longitude,
+            latitude: this.geolocation.coords.value.latitude
+        }
+    }
+}
+
+export default toNative(Location)
+</script>
+<style lang="scss">
+@import 'location-picker/style.css';
+
+.map {
+    height: 400px;
+    width: 100%;
+}
+
+.pe-click {
+    cursor: pointer;
+}
+</style>
