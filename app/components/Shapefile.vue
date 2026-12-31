@@ -2,8 +2,8 @@
 	<div>
 		<FilePond ref="filepond" label="Upload Zipped Shapefile" accept="application/zip,.zip" :remote="false" :options="fileOptions" :state />
 
-		<div class="position-relative mt-3">
-			<Leaflet ref="leaflet" />
+		<div class="shapefile-map position-relative mt-3">
+			<Leaflet ref="leaflet" :center />
 			<div v-if="loading" class="shapefile-loading rounded d-flex align-items-center justify-content-center">
 				<div class="spinner-border text-primary" role="status" aria-label="Loading shapefile" />
 			</div>
@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts">
-import type { FilePondOptions } from './FilePond.vue'
+import type { FilePondOptions } from '@/utils/Filepond'
 import type { GeoJSON as LeafletGeoJSON, Layer, LeafletEvent } from 'leaflet'
 import { Control, DomEvent, geoJSON } from 'leaflet'
 import shp from 'shpjs'
@@ -42,13 +42,15 @@ type ShapefileValue = PolygonFeature | null
 	emits: ['error', 'update:modelValue'],
 })
 class Shapefile extends Vue {
+	@Prop({ type: Object })
+	readonly center?: { latitude: number; longitude: number }
+
 	@Prop({ type: String, default: '' })
 	readonly state!: string
 
-	file = ''
+	file: File | null = null
 	layer!: LeafletGeoJSON
 	loading = false
-	hasFile = false
 	featureCount = 0
 	geometryTypes: string[] = []
 	syncingValue = false
@@ -116,19 +118,30 @@ class Shapefile extends Vue {
 			}
 
 			const file = fileItem.file
+			if (this.file === file) return
+			this.file = file
+			this.clearLayer()
+			this.syncValue()
 			this.loading = true
-			this.hasFile = true
 			this.updateActionControls()
 
 			file.arrayBuffer()
 				.then((buffer) => shp(buffer))
-				.then((geojson) => this.loadFile(this.normalizeGeoJson(geojson)))
-				.catch((error) => this.setError(error))
-				.finally(() => (this.loading = false))
+				.then((geojson) => {
+					if (this.file === file) this.loadFile(this.normalizeGeoJson(geojson))
+				})
+				.catch(() => {
+					if (this.file === file) this.setError('Could not read this ZIP. Upload a shapefile containing one polygon.')
+				})
+				.finally(() => {
+					if (this.file === file) this.loading = false
+				})
 		})
 
 		this.filepond.instance.on('removefile', () => {
-			this.hasFile = false
+			if (!this.file) return
+			this.file = null
+			this.loading = false
 			this.clearLayer()
 			this.syncValue()
 			this.updateActionControls()
@@ -174,7 +187,7 @@ class Shapefile extends Vue {
 		}
 
 		this.clearLayer()
-		this.layer.addData(feature)
+		this.layer.addData({ type: 'Feature', properties: {}, geometry: feature.geometry })
 		this.layer.eachLayer((layer) => this.enableLayerEditing(layer))
 		this.syncValue()
 		this.fitBounds()
@@ -222,7 +235,8 @@ class Shapefile extends Vue {
 	}
 
 	clear(): void {
-		this.hasFile = false
+		this.file = null
+		this.loading = false
 		this.filepond.instance.removeFiles()
 		this.clearLayer()
 		this.syncValue()
@@ -239,7 +253,7 @@ class Shapefile extends Vue {
 			return
 		}
 
-		this.leaflet.map.fitBounds(this.layer.getBounds(), { padding: [24, 24], maxZoom: 18 })
+		this.leaflet.map.fitBounds(this.layer.getBounds(), { padding: [24, 24], maxZoom: 18, animate: false })
 	}
 
 	toFeature(): GeoJSON.Feature | null {
@@ -247,7 +261,7 @@ class Shapefile extends Vue {
 			return null
 		}
 
-		const geojson = this.layer.toGeoJSON() as GeoJSON.Feature | GeoJSON.FeatureCollection
+		const geojson = this.layer.toGeoJSON(false) as GeoJSON.Feature | GeoJSON.FeatureCollection
 
 		return geojson.type === 'FeatureCollection' ? (geojson.features[0] ?? null) : geojson
 	}
@@ -324,7 +338,7 @@ class Shapefile extends Vue {
 		}
 
 		if (this.clearButton) {
-			this.clearButton.disabled = !this.hasLayer && !this.hasFile
+			this.clearButton.disabled = !this.hasLayer && !this.file
 		}
 	}
 
@@ -350,7 +364,6 @@ class Shapefile extends Vue {
 	@Emit('error')
 	setError(error: unknown): string {
 		this.loading = false
-		this.hasFile = false
 
 		return error instanceof Error ? error.message : String(error)
 	}
@@ -362,8 +375,8 @@ export default toNative(Shapefile)
 <style lang="scss">
 @import '@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css';
 
-.map {
-	height: 600px !important;
+.shapefile-map .map {
+	height: clamp(400px, 60vh, 600px);
 }
 
 .shapefile-loading {

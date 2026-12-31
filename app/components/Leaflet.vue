@@ -4,7 +4,9 @@
 
 <script lang="ts">
 import type { GeoJSON as LeafletGeoJSON } from 'leaflet'
-import { geoJSON, map, Map, Marker, marker, tileLayer } from 'leaflet'
+import { geoJSON, icon, map, type Map, type Marker, marker, tileLayer } from 'leaflet'
+import iconUrl from 'leaflet/dist/images/marker-icon.png'
+import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
 import { Component, Prop, Ref, toNative, Vue, Watch } from 'vue-facing-decorator'
 
 type MapLocation = { latitude: number, longitude: number }
@@ -16,6 +18,9 @@ class Leaflet extends Vue {
     @Prop({ type: Object, default: null })
     readonly location!: MapLocation | null
 
+    @Prop({ type: Object })
+    readonly center?: MapLocation
+
     @Prop({ type: Object, default: null })
     readonly polygon!: PolygonFeature | null
 
@@ -23,6 +28,7 @@ class Leaflet extends Vue {
     readonly polygons!: PolygonFeature[]
 
     map!: Map
+    observer!: ResizeObserver
     marker?: Marker
     polygonLayer?: LeafletGeoJSON
 
@@ -32,16 +38,32 @@ class Leaflet extends Vue {
     readonly view!: HTMLDivElement
 
     get mapLocation(): MapLocation {
-        return this.location ?? { latitude: 6.4654, longitude: 3.4064 }
+        return this.location ?? this.center ?? { latitude: 6.4654, longitude: 3.4064 }
     }
 
     mounted(): void {
-        this.map = map(this.view)
-        this.map.setView([this.mapLocation.latitude, this.mapLocation.longitude], this.zoom)
+        this.map = map(this.view, { zoomAnimation: false })
+        this.map.setView([this.mapLocation.latitude, this.mapLocation.longitude], this.center || this.location ? 16 : this.zoom)
 
-        tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(this.map)
+        tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            referrerPolicy: 'strict-origin',
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }).addTo(this.map)
         this.renderLocation()
         this.renderPolygon()
+
+        this.observer = new ResizeObserver(() => {
+            if (!this.view.clientWidth || !this.view.clientHeight) return
+
+            this.map.invalidateSize({ animate: false })
+            this.fitPolygon()
+        })
+        this.observer.observe(this.view)
+    }
+
+    beforeUnmount(): void {
+        this.observer?.disconnect()
+        this.map?.remove()
     }
 
     @Watch('location', { deep: true })
@@ -90,7 +112,7 @@ class Leaflet extends Vue {
             return
         }
 
-        this.marker = marker(coordinates, { draggable: true })
+        this.marker = marker(coordinates, { icon: icon({ iconUrl, shadowUrl, iconSize: [25, 41], iconAnchor: [12, 41] }) })
         this.marker.addTo(this.map)
     }
 
@@ -113,19 +135,28 @@ class Leaflet extends Vue {
 
         this.polygonLayer = geoJSON(data)
         this.polygonLayer.addTo(this.map)
-        this.map.fitBounds(this.polygonLayer.getBounds(), { padding: [24, 24], maxZoom: 18 })
+        this.fitPolygon()
     }
 
+    fitPolygon(): void {
+        const bounds = this.polygonLayer?.getBounds()
+        if (!bounds?.isValid() || !this.view.clientWidth || !this.view.clientHeight) return
+
+        this.map.fitBounds(bounds, { padding: [24, 24], maxZoom: 18, animate: false })
+    }
 }
 
 export default toNative(Leaflet)
 </script>
 
-<style lang="scss">
+<style>
 @import 'leaflet/dist/leaflet.css';
+</style>
 
+<style lang="scss" scoped>
 .map {
     height: 400px;
     width: 100%;
+    isolation: isolate;
 }
 </style>

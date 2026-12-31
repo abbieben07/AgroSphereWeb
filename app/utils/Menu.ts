@@ -1,15 +1,15 @@
-import { Role } from '@/models/User'
-import { type RouteParams } from 'ziggy-js'
+import type { Role } from '@/models/Admin'
+import type { LocationQueryRaw, RouteLocationRaw } from 'vue-router'
 
 export interface MenuItem {
 	heading?: boolean
 	name?: string
 	icon?: string
 	label: string
-	query?: RouteParams<string> | string
+	query?: LocationQueryRaw
 	url?: string | (() => string)
 	submenu?: MenuItem[]
 	external?: boolean
-	to?: string | object
+	to?: RouteLocationRaw
 	role?: string | string[] | Role | Role[]
 }

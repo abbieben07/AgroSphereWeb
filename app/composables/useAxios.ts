@@ -1,5 +1,10 @@
-import axios from '../utils/axios'
+import error from '@/ts/error'
 
 export default function useAxios() {
-	return axios
+	return useNuxtApp().$api
+}
+
+
+export function useAxiosError(e: any) {
+	return error(e)
 }

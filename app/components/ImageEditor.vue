@@ -9,7 +9,7 @@
     </Modal>
 </template>
 <script lang="ts">
-import { appendDefaultEditor, PinturaEditor } from '@pqina/pintura'
+import { appendDefaultEditor, type PinturaEditor } from '@pqina/pintura'
 import { Component, Emit, Ref, toNative, Vue } from 'vue-facing-decorator'
 import Modal from './Modal.vue'
 

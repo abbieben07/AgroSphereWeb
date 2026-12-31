@@ -1,22 +1,16 @@
 <template>
-	<div class="form-floating">
-		<input ref="phone" type="tel" :value="content" class="tel h-100 form-control" :class="state" v-bind="$attrs" @change="onPhoneChanged" />
-		<label :for="$attrs.id">
-			{{ label }}
-		</label>
+	<div class="phone">
+		<input ref="phone" type="tel" :value="content" class="tel h-100 form-control" :class="state" :aria-label="label || 'Phone number'" v-bind="$attrs" @change="onPhoneChanged" />
 		<slot name="error" />
 	</div>
 </template>
 
 <script lang="ts">
-import intlTelInput, { AllOptions, Iti } from 'intl-tel-input/intlTelInputWithUtils'
+import 'intl-tel-input/dist/css/intlTelInput.min.css'
+import intlTelInput, { type AllOptions, type Iti } from 'intl-tel-input/intlTelInputWithUtils'
 import { Component, Model, Prop, Ref, Vue, toNative } from 'vue-facing-decorator'
-import Errors from './Errors.vue'
 
 @Component({
-	components: {
-		Errors,
-	},
 	inheritAttrs: false,
 	emits: ['update:modelValue'],
 })
@@ -27,12 +21,10 @@ class Phone extends Vue {
 
 	phone!: Iti
 
-	//value = ''
-
 	@Ref('phone')
 	readonly input!: HTMLInputElement
 
-	@Prop({ type: Object, default: () => {} })
+	@Prop({ type: Object, default: () => ({}) })
 	readonly options!: Partial<AllOptions>
 
 	@Prop({ type: Object, default: () => [] })
@@ -47,11 +39,7 @@ class Phone extends Vue {
 	get defaults(): Partial<AllOptions> {
 		return {
 			initialCountry: 'ng',
-			//onlyCountries: ['ng'],
-			initialCountryLookup: () =>
-				fetch('https://ipapi.co/json')
-					.then((res) => res.json())
-					.then((data) => data.country_code),
+
 			separateDialCode: true,
 		}
 	}
@@ -62,7 +50,6 @@ class Phone extends Vue {
 	value!: string
 
 	onPhoneChanged(event) {
-		//console.log('Phone changed:', event.target.value, this.phone.getNumber())
 		this.value = this.phone.getNumber()
 		this.content = event.target.value
 	}
@@ -71,15 +58,15 @@ class Phone extends Vue {
 		this.phone = intlTelInput(this.input, { ...this.defaults, ...this.options })
 
 		this.input.addEventListener('countrychange', (e) => this.onPhoneChanged(e))
-		//this.input.addEventListener('change', (e) => this.onPhoneChanged(e))
 
-		document.querySelector('.iti')?.classList.add('bootstrap-tel')
+		this.input.closest('.iti')?.classList.add('bootstrap-tel')
 
-		this.phone.setNumber(this.value)
+		this.phone.setNumber(this.value || '')
 	}
 
 	updated() {
-		this.phone.setNumber(this.value)
+		if (this.phone.getNumber() === this.value) return
+		this.phone.setNumber(this.value || '')
 	}
 
 	unmounted() {
@@ -93,20 +80,21 @@ export default toNative(Phone)
 <style lang="scss">
 @import '@/scss/variables';
 $flagsImagePath: 'intl-tel-input/dist/img/';
-@import 'intl-tel-input/dist/css/intlTelInput.min.css';
 
 .bootstrap-tel {
-	width: 100% !important;
 	height: 58px !important;
 }
 
 .iti {
 	width: 100%;
-	z-index: 950;
 }
 
 .iti__arrow {
 	border: none;
+}
+
+.iti__country-selector {
+	z-index: 10 !important;
 }
 
 html.dark {

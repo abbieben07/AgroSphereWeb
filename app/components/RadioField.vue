@@ -1,5 +1,5 @@
 <template>
-    <Radio :state v-model="value" :name :rules :label>
+    <Radio :state v-model="value" :name :value="option" :label>
         <template #error>
             <Errors :errors="field.errors.value" />
         </template>
@@ -19,12 +19,14 @@ import Radio from './Radio.vue'
     },
 })
 class RadioField extends Vue {
-    // @ts-ignore
-    @Setup((props) => useField<string>(props.name, props.rules, { initialValue: props.modelValue, label: props.label, type: 'radio', syncVModel: true, checkedValue: true, uncheckedValue: false }))
+    @Setup((props) => useField<string>(props.name, props.rules, { initialValue: props.modelValue, label: props.label, type: 'radio', syncVModel: true, checkedValue: props.option }))
     readonly field!: ReturnType<typeof useField>
 
-    @Model({ type: Boolean })
-    value!: boolean
+    @Prop({ type: [Boolean, String, Number], default: true })
+    readonly option!: boolean | string | number
+
+    @Model({ type: [Boolean, String, Number] })
+    value!: boolean | string | number
 
     @Prop({ type: String })
     readonly name!: string

@@ -1,15 +1,9 @@
 import axios from 'axios'
-import Cookie from 'js-cookie'
-import useInitialPage from '../composables/useInitialPage'
 import { requestGeolocationHeaders } from './requestGeolocation'
 
 const IDLE_REFRESH_TIMEOUT = 1000 * 60 * 15 // 15 minutes
 const SERVICE_UNAVAILABLE_RELOAD_KEY = 'axios:service-unavailable-reloaded'
 let lastUserActivity = Date.now()
-
-const getCsrfToken = (): string => {
-	return useInitialPage().props?.csrf_token ?? '' //document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-}
 
 const updateLastActivity = (): void => {
 	lastUserActivity = Date.now()
@@ -40,21 +34,6 @@ const reloadAfterServiceUnavailable = (): void => {
 	window.location.reload()
 }
 
-axios.defaults.baseURL = typeof window !== 'undefined' ? window.location.origin : import.meta.env.VITE_APP_URL
-axios.defaults.withCredentials = true
-axios.defaults.withXSRFToken = true
-axios.defaults.xsrfCookieName = 'XSRF-TOKEN'
-axios.defaults.xsrfHeaderName = 'X-XSRF-TOKEN'
-
-if (import.meta.env.DEV) {
-	Cookie.set('XDEBUG_SESSION', 'start')
-	axios.defaults.headers.common['XDEBUG_SESSION'] = 'vsc'
-}
-
-axios.defaults.headers.common['Accept'] = 'application/json'
-axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest'
-axios.defaults.headers.common['X-CSRF-TOKEN'] = getCsrfToken()
-
 if (typeof window !== 'undefined') {
 	const activityEvents = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'visibilitychange'] as const
 
@@ -70,46 +49,66 @@ if (typeof window !== 'undefined') {
 	})
 }
 
-axios.interceptors.request.use((config) => {
-	if (typeof window !== 'undefined') {
-		const token = getCsrfToken()
+export function createApiClient(baseURL: string, onExpired: () => void) {
+	const origin = new URL(baseURL, window.location.origin).origin
+	const client = axios.create({
+		baseURL,
+		withCredentials: true,
+		withXSRFToken: true,
+		xsrfCookieName: 'XSRF-TOKEN',
+		xsrfHeaderName: 'X-XSRF-TOKEN',
+		headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+	})
 
-		axios.defaults.headers.common['X-CSRF-TOKEN'] = token
-		//@ts-ignore
-		config.headers = {
-			...config.headers,
-			Accept: 'application/json',
-			'X-CSRF-TOKEN': token,
-			...requestGeolocationHeaders(),
-		}
+	if (import.meta.env.DEV) {
+		document.cookie = 'XDEBUG_SESSION=start; Path=/'
+		client.defaults.headers.common.XDEBUG_SESSION = 'vsc'
 	}
 
-	return config
-})
+	const hasCsrfCookie = () => /(?:^|;\s*)XSRF-TOKEN=[^;]+/.test(document.cookie)
+	let csrf: Promise<void> | undefined
+	let refresh = false
 
-axios.interceptors.response.use(
-	(response) => {
-		if (typeof window !== 'undefined') {
+	function initializeCsrf() {
+		csrf ??= client.get('/sanctum/csrf-cookie', { baseURL: origin })
+			.then(() => {
+				if (!hasCsrfCookie()) throw new Error('The browser did not receive the Laravel CSRF cookie.')
+				refresh = false
+			})
+			.finally(() => { csrf = undefined })
+		return csrf
+	}
+
+	client.interceptors.request.use(async (config) => {
+		const url = new URL(client.getUri(config), window.location.origin)
+		if (url.origin !== origin) throw new Error('Unexpected API origin.')
+
+		if (!['get', 'head', 'options'].includes(config.method ?? 'get')) {
+			if (refresh || !hasCsrfCookie()) await initializeCsrf()
+		}
+		if (url.pathname !== '/sanctum/csrf-cookie' && config.url !== '/user') {
+			config.headers.set(requestGeolocationHeaders())
+		}
+		return config
+	})
+
+	client.interceptors.response.use(
+		(response) => {
 			try {
 				window.sessionStorage.removeItem(SERVICE_UNAVAILABLE_RELOAD_KEY)
 			} catch {
-				// Ignore storage restrictions; the response itself is still successful.
+				// Storage may be disabled.
 			}
-		}
+			return response
+		},
+		(error) => {
+			const status = error.response?.status
+			if (status === 419) refresh = true
+			if (status === 401 || status === 419) onExpired()
+			if (status === 503) reloadAfterServiceUnavailable()
+			return Promise.reject(error)
+		},
+	)
 
-		return response
-	},
-	(error) => {
-		if (error?.response?.status === 419 && typeof window !== 'undefined') {
-			window.location.reload()
-		}
-
-		if (error?.response?.status === 503) {
-			reloadAfterServiceUnavailable()
-		}
-
-		return Promise.reject(error)
-	},
-)
-
-export default axios
+	return client
+}

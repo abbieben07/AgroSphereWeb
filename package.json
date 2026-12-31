@@ -32,6 +32,7 @@
     "@flareapp/flare-vue": "^3.0.5",
     "@flareapp/vite-plugin-sourcemap-uploader": "^1.0.3",
     "@fortawesome/fontawesome-free": "^7.3.1",
+    "@geoman-io/leaflet-geoman-free": "^2.20.10",
     "@google/earthengine": "^1.7.57",
     "@inertiajs/vue3": "^3.12.0",
     "@jaames/iro": "^5.5.2",
@@ -137,6 +138,7 @@
     "luxon": "^3.7.2",
     "md5": "^2.3.0",
     "mediaelement": "^8.0.2",
+    "mkcert": "^3.2.0",
     "moment": "^2.31.0",
     "monnify-ts": "^1.0.6",
     "nprogress": "^0.2.0",
@@ -160,13 +162,13 @@
     "select2": "4.2.0",
     "select2-bootstrap-5-theme": "^1.3.0",
     "shpjs": "^6.2.0",
-    "signature_pad": "^5.1.11",
+    "signature_pad": "^5.1.12",
     "simple-line-icons": "^2.5.5",
     "simple-parallax-js": "^8.0.1",
     "simplebar": "^6.3.3",
     "summernote": "^0.10.2",
     "svgmap": "^2.21.0",
-    "sweetalert2": "^11.26.42",
+    "sweetalert2": "^11.27.1",
     "tailwindcss-box-shadow": "^2.0.3",
     "tailwindcss-email-variants": "^3.0.6",
     "tailwindcss-mso": "^2.0.4",
@@ -214,6 +216,7 @@
     "@types/jquery": "^4.0.1",
     "@types/jquery-steps": "^1.1.14",
     "@types/jsoneditor": "^9.9.6",
+    "@types/leaflet": "^1.9.23",
     "@types/lodash": "^4.17.28",
     "@types/number-to-words": "^1.2.3",
     "@types/proj4": "^2.19.0",
@@ -260,7 +263,7 @@
     "stylus": "^0.64.0",
     "stylus-loader": "^9.1.2",
     "tailwindcss": "^4.3.5",
-    "ts-loader": "^10.0.0",
+    "ts-loader": "^10.0.1",
     "tslib": "^2.9.1",
     "typescript": "^7.1.2",
     "typescript-plugin-css-modules": "^5.3.1",
@@ -271,6 +274,7 @@
     "vite-plugin-dynamic-import": "^1.6.0",
     "vite-plugin-inspect": "^12.1.0",
     "vite-plugin-manifest-sri": "^0.2.0",
+    "vite-plugin-mkcert": "^2.1.0",
     "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-static-copy": "^4.1.1",
     "vite-plugin-vue-devtools": "^8.2.1",
@@ -307,5 +311,8 @@
     "protobufjs",
     "sharp",
     "vue-demi"
-  ]
+  ],
+  "patchedDependencies": {
+    "datatables.net-staterestore-bs5@2.2.0": "patches/datatables.net-staterestore-bs5@2.2.0.patch"
+  }
 }

@@ -1,33 +1,33 @@
 <template>
-    <!-- Header -->
-    <header id="page-header">
-        <!-- Header Content -->
-        <div class="content-header">
-            <!-- Left Section -->
-            <div class="d-flex align-items-center">
-                <!-- Toggle Sidebar -->
-                <!-- Layout API, functionality initialized in Template._uiApiLayout()-->
-                <button type="button" class="btn btn-sm btn-alt-secondary me-2 d-lg-none" data-toggle="layout" data-action="sidebar_toggle">
-                    <i class="fa fa-fw fa-bars"></i>
-                </button>
-                <!-- END Toggle Sidebar -->
+	<!-- Header -->
+	<header id="page-header">
+		<!-- Header Content -->
+		<div class="content-header">
+			<!-- Left Section -->
+			<div class="d-flex align-items-center">
+				<!-- Toggle Sidebar -->
+				<!-- Layout API, functionality initialized in Template._uiApiLayout()-->
+				<button type="button" class="btn btn-sm btn-alt-secondary me-2 d-lg-none" data-toggle="layout" data-action="sidebar_toggle">
+					<i class="fa fa-fw fa-bars"></i>
+				</button>
+				<!-- END Toggle Sidebar -->
 
-                <!-- Toggle Mini Sidebar -->
-                <!-- Layout API, functionality initialized in Template._uiApiLayout()-->
-                <!-- <button type="button" class="btn btn-sm btn-secondary bg-dark text-light me-2 d-none d-lg-inline-block" data-toggle="layout" data-action="sidebar_mini_toggle">
+				<!-- Toggle Mini Sidebar -->
+				<!-- Layout API, functionality initialized in Template._uiApiLayout()-->
+				<!-- <button type="button" class="btn btn-sm btn-secondary bg-dark text-light me-2 d-none d-lg-inline-block" data-toggle="layout" data-action="sidebar_mini_toggle">
 					<i class="fa fa-fw fa-bars"></i>
 				</button> -->
-                <!-- END Toggle Mini Sidebar -->
+				<!-- END Toggle Mini Sidebar -->
 
-                <!-- Open Search Section (visible on smaller screens) -->
-                <!-- Layout API, functionality initialized in Template._uiApiLayout() -->
-                <!-- <button type="button" class="btn btn-sm btn-alt-secondary d-md-none" data-toggle="layout" data-action="header_search_on">
+				<!-- Open Search Section (visible on smaller screens) -->
+				<!-- Layout API, functionality initialized in Template._uiApiLayout() -->
+				<!-- <button type="button" class="btn btn-sm btn-alt-secondary d-md-none" data-toggle="layout" data-action="header_search_on">
 					<i class="fa fa-fw fa-search"></i>
 				</button> -->
-                <!-- END Open Search Section -->
+				<!-- END Open Search Section -->
 
-                <!-- Search Form (visible on larger screens) -->
-                <!-- <form class="d-none d-md-inline-block" @submit.prevent="onSearch">
+				<!-- Search Form (visible on larger screens) -->
+				<!-- <form class="d-none d-md-inline-block" @submit.prevent="onSearch">
 					<div class="input-group input-group">
 						<input v-model="search" type="search" class="form-control form-control-sm form-control-alt" placeholder="Search.." />
 						<span class="input-group-text border-0">
@@ -35,21 +35,21 @@
 						</span>
 					</div>
 				</form> -->
-                <!-- END Search Form -->
-            </div>
-            <!-- END Left Section -->
+				<!-- END Search Form -->
+			</div>
+			<!-- END Left Section -->
 
-            <!-- Right Section -->
-            <div class="d-flex align-items-center">
-                <!-- Open Search Section (visible on smaller screens) -->
-                <!-- Layout API, functionality initialized in Template._uiApiLayout() -->
-                <!-- <button type="button" class="btn btn-sm btn-alt-secondary d-md-none" data-toggle="layout" data-action="header_search_on">
+			<!-- Right Section -->
+			<div class="d-flex align-items-center">
+				<!-- Open Search Section (visible on smaller screens) -->
+				<!-- Layout API, functionality initialized in Template._uiApiLayout() -->
+				<!-- <button type="button" class="btn btn-sm btn-alt-secondary d-md-none" data-toggle="layout" data-action="header_search_on">
 					<i class="fa fa-fw fa-search"></i>
 				</button> -->
-                <!-- END Open Search Section -->
+				<!-- END Open Search Section -->
 
-                <!-- Search Form (visible on larger screens) -->
-                <!-- <form class="d-none d-md-inline-block" action="bd_search.html" method="POST">
+				<!-- Search Form (visible on larger screens) -->
+				<!-- <form class="d-none d-md-inline-block" action="bd_search.html" method="POST">
 					<div class="input-group input-group-sm">
 						<input type="text" class="form-control form-control-alt" placeholder="Search.." id="page-header-search-input2" name="page-header-search-input2" />
 						<span class="input-group-text bg-body border-0">
@@ -57,22 +57,22 @@
 						</span>
 					</div>
 				</form> -->
-                <!-- END Search Form -->
+				<!-- END Search Form -->
 
-                <!-- User Dropdown -->
-                <div class="dropdown d-inline-block ms-2">
-                    <button type="button" class="btn btn-sm btn-alt-secondary d-flex align-items-center" id="page-header-user-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <img class="rounded-circle" :src="avatar" alt="Header Avatar" style="width: 21px" />
-                        <span class="d-none d-sm-inline-block ms-2">{{ user.firstname }}</span>
-                        <i class="fa fa-fw fa-angle-down d-none d-sm-inline-block opacity-50 ms-1"></i>
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-md dropdown-menu-end p-0 border-0" aria-labelledby="page-header-user-dropdown">
-                        <div class="p-3 text-center bg-body-light border-bottom rounded-top">
-                            <img class="img-avatar img-avatar48 img-avatar-thumb" :src="avatar" alt="" />
-                            <p class="mt-2 mb-0 fw-medium">{{ user.fullname }}</p>
-                            <p class="mb-0 text-muted fs-sm fw-medium text-uppercase">{{ user.role }}</p>
-                        </div>
-                        <!-- <div class="p-2">
+				<!-- User Dropdown -->
+				<div class="dropdown d-inline-block ms-2">
+					<button type="button" class="btn btn-sm btn-alt-secondary d-flex align-items-center" id="page-header-user-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+						<img class="rounded-circle" :src="avatar" alt="Header Avatar" style="width: 21px" />
+						<span class="d-none d-sm-inline-block ms-2">{{ user.firstname }}</span>
+						<i class="fa fa-fw fa-angle-down d-none d-sm-inline-block opacity-50 ms-1"></i>
+					</button>
+					<div class="dropdown-menu dropdown-menu-md dropdown-menu-end p-0 border-0" aria-labelledby="page-header-user-dropdown">
+						<div class="p-3 text-center bg-body-light border-bottom rounded-top">
+							<img class="img-avatar img-avatar48 img-avatar-thumb" :src="avatar" alt="" />
+							<p class="mt-2 mb-0 fw-medium">{{ user.fullname }}</p>
+							<p class="mb-0 text-muted fs-sm fw-medium text-uppercase">{{ user.role }}</p>
+						</div>
+						<!-- <div class="p-2">
 
 							<Link class="dropdown-item d-flex align-items-center justify-content-between" :href="route('profile.page.single')">
 								<span class="fs-sm fw-medium">Profile</span>
@@ -82,16 +82,16 @@
 							</Link>
 						</div>
 						<div role="separator" class="dropdown-divider m-0"></div>-->
-                        <div class="p-2">
-                            <Link class="dropdown-item d-flex align-items-center justify-content-between" :href="route('auth.logout')">
-                            <span class="fs-sm fw-medium">Log Out</span>
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-                <!-- END User Dropdown -->
+						<div class="p-2">
+							<Link class="dropdown-item d-flex align-items-center justify-content-between" :href="route('auth.logout')">
+							<span class="fs-sm fw-medium">Log Out</span>
+							</Link>
+						</div>
+					</div>
+				</div>
+				<!-- END User Dropdown -->
 
-                <!-- <div class="dropdown d-inline-block ms-2">
+				<!-- <div class="dropdown d-inline-block ms-2">
 					<button type="button" class="btn btn-sm btn-alt-secondary" id="page-header-notifications-dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
 						<i class="fa fa-fw fa-bell"></i>
 						<span class="text-primary">•</span>
@@ -173,13 +173,13 @@
 						</div>
 					</div>
 				</div> -->
-            </div>
-            <!-- END Right Section -->
-        </div>
-        <!-- END Header Content -->
+			</div>
+			<!-- END Right Section -->
+		</div>
+		<!-- END Header Content -->
 
-        <!-- Header Search -->
-        <!-- <div id="page-header-search" class="overlay-header bg-body-extra-light">
+		<!-- Header Search -->
+		<!-- <div id="page-header-search" class="overlay-header bg-body-extra-light">
 			<div class="content-header">
 				<form class="w-100" @submit.prevent="onSearch">
 					<div class="input-group">
@@ -191,64 +191,64 @@
 				</form>
 			</div>
 		</div> -->
-        <!-- END Header Search -->
+		<!-- END Header Search -->
 
-        <!-- Header Loader -->
-        <!-- Please check out the Loaders page under Components category to see examples of showing/hiding it -->
-        <!-- <div id="page-header-loader" class="overlay-header bg-body-extra-light">
+		<!-- Header Loader -->
+		<!-- Please check out the Loaders page under Components category to see examples of showing/hiding it -->
+		<!-- <div id="page-header-loader" class="overlay-header bg-body-extra-light">
 			<div class="content-header">
 				<div class="w-100 text-center">
 					<i class="fa fa-fw fa-circle-notch fa-spin"></i>
 				</div>
 			</div>
 		</div> -->
-        <!-- END Header Loader -->
-    </header>
-    <!-- END Header -->
+		<!-- END Header Loader -->
+	</header>
+	<!-- END Header -->
 </template>
 
 <script lang="ts">
+import Link from '@/components/Link.vue'
+import { createAvatar } from '@/utils/Image'
 import { router } from '@inertiajs/vue3'
-import Link from '@/vue/components/Link.vue'
-import { createAvatar } from '@/vue/utils/Image'
 import qs from 'qs'
 import { Component, Vue, toNative } from 'vue-facing-decorator'
 
 @Component({
-    components: {
-        Link,
-    },
+	components: {
+		Link,
+	},
 })
 class Header extends Vue {
-    search = ''
+	search = ''
 
-    created() {
-        this.search = this.query?.search?.toString() || ''
-    }
+	created() {
+		this.search = this.query?.search?.toString() || ''
+	}
 
-    get query() {
-        return qs.parse(location.search, { ignoreQueryPrefix: true })
-    }
+	get query() {
+		return qs.parse(location.search, { ignoreQueryPrefix: true })
+	}
 
-    onSearch() {
-        router.visit(this.route('search.page', { search: this.search }))
-    }
+	onSearch() {
+		router.visit(this.route('search.page', { search: this.search }))
+	}
 
-    get user() {
-        return this.$auth.user
-    }
+	get user() {
+		return this.$auth.user
+	}
 
-    get initials() {
-        return this.user.fullname
-            .split(' ')
-            .map((word) => word[0].toUpperCase())
-            .join('')
-            .slice(0, 2) // max 2 chars
-    }
+	get initials() {
+		return this.user.fullname
+			.split(' ')
+			.map((word) => word[0].toUpperCase())
+			.join('')
+			.slice(0, 2) // max 2 chars
+	}
 
-    get avatar() {
-        return this.user?.avatar?.url ?? createAvatar(this.initials)
-    }
+	get avatar() {
+		return this.user?.avatar?.url ?? createAvatar(this.initials)
+	}
 }
 export default toNative(Header)
 </script>

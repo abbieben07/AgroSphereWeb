@@ -1,3 +1,4 @@
+@use 'legacy-colors' as *;
 //
 // OneUI - UI Framework
 // --------------------------------------------------
@@ -119,10 +120,6 @@
 
 // Core third party components
 @import '@/theme/scss/vendor/animate';
-@import '@/theme/scss/vendor/fontawesome/fontawesome';
-@import '@/theme/scss/vendor/fontawesome/regular';
-@import '@/theme/scss/vendor/fontawesome/solid';
-@import '@/theme/scss/vendor/fontawesome/brands';
 @import '@/theme/scss/vendor/simple-line-icons';
 @import '@/theme/scss/vendor/simplebar';
 

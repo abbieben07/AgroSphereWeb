@@ -15,7 +15,6 @@
 </template>
 
 <script lang="ts">
-import { Link } from '@/models/Collection'
 import { Component, Prop, Vue, toNative } from 'vue-facing-decorator'
 
 @Component
@@ -25,9 +24,6 @@ class Pagination extends Vue {
 
     @Prop({ type: Number, required: false })
     readonly totalPages!: number
-
-    @Prop({ type: Function, required: false })
-    readonly links!: Link[]
 
     get isFirstPage(): boolean {
         return this.currentPage <= 1

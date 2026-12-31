@@ -1,4 +1,4 @@
-import { FilePondElement, FilePondEntry, FilePondFileEntry } from 'filepond'
+import type { FilePondElement, FilePondEntry, FilePondFileEntry } from 'filepond'
 
 
 export default class FilePondInstance {

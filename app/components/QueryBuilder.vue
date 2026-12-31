@@ -7,7 +7,7 @@
 </template>
 
 <script lang="ts">
-import { operators } from '@/vue/utils/QueryBuilder'
+import { operators } from '@/utils/QueryBuilder'
 
 import $ from 'jquery'
 import 'jquery-extendext'

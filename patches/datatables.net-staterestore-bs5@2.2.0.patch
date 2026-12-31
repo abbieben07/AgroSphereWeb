@@ -1,0 +1,13 @@
+diff --git a/js/stateRestore.bootstrap5.mjs b/js/stateRestore.bootstrap5.mjs
+index d04638f834e18c47685725ece6873be3e95e2655..a827dad95a2c4c5bbff8790b919ab2833465887a 100644
+--- a/js/stateRestore.bootstrap5.mjs
++++ b/js/stateRestore.bootstrap5.mjs
+@@ -3,7 +3,7 @@
+  */
+ 
+ import DataTable from 'datatables.net-bs5';
+-import StateRestore from 'datatables.net-staterestore';
++import 'datatables.net-staterestore';
+ 
+ let bsModal;
+ let modalEl;

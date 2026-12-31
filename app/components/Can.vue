@@ -3,8 +3,8 @@
 </template>
 
 <script lang="ts">
-import Model from '@/models/Model'
-import { hasRole, Role } from '@/models/User'
+import type Model from '@/models/Model'
+import { hasRole, Role } from '@/models/Admin'
 import { Component, Prop, toNative, Vue } from 'vue-facing-decorator'
 
 @Component({})

@@ -1,12 +1,12 @@
 <template>
     <div class="form-floating position-relative password" :class="$attrs.class">
-        <input v-bind="$attrs" v-model="value" :type="inputType" class="form-control" :class="state" :placeholder="label" />
+        <input v-bind="$attrs" v-model="value" :type="inputType" class="form-control pe-5" :class="state" :placeholder="label" />
         <label :for="$attrs.id">
             {{ label }}
         </label>
-        <span class="position-absolute top-50 end-0 translate-middle-y me-3" style="cursor: pointer" @click="toggleVisibility">
-            <i class="fa" :class="isPasswordVisible ? 'fa-eye-slash' : 'fa-eye'"></i>
-        </span>
+        <button type="button" class="btn position-absolute top-50 end-0 translate-middle-y" :aria-label="isPasswordVisible ? 'Hide password' : 'Show password'" @click="toggleVisibility">
+            <i class="bi" :class="isPasswordVisible ? 'bi-eye-slash' : 'bi-eye'"></i>
+        </button>
     </div>
     <slot name="error" />
     <div v-show="meter && value?.length > 0" class="text-start" style="font-size: 0.6em">
@@ -74,15 +74,13 @@ class Password extends Vue {
             default:
                 return { label: 'Unknown', class: 'text-muted' }
         }
-
     }
-
 }
 export default toNative(Password)
 </script>
 
 <style lang="scss" scoped>
-.form-floating>.form-control~span {
+.form-floating>.form-control~button {
     z-index: 3;
 }
 </style>

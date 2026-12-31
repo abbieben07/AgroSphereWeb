@@ -1,4 +1,4 @@
-import CouponDialogComponent from "@/vue/components/CouponDialog.vue"
+import CouponDialogComponent from "@/components/CouponDialog.vue"
 import { createApp, h } from "vue"
 
 interface CouponDialogOptions {

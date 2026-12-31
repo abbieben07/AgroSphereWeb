@@ -1,6 +1,5 @@
-import { Status as ApprovalStatus } from '@/models/Approval'
-import { MoneyData } from '@/models/Money'
-import { Status as TransactionStatus } from '@/models/Transaction'
+
+import { type MoneyData } from '@/models/Money'
 import Gate from '@/ts/gate'
 import { label, Renderer } from '@/ts/utils'
 import parsePhoneNumber from 'libphonenumber-js'
@@ -12,35 +11,35 @@ export class CellRender {
 		return (data) => `<span>${data}</span>`
 	}
 
-	static approval() {
-		return (data) => {
-			switch (data) {
-				case ApprovalStatus.PENDING:
-					return '<span class="text-warning">PENDING</span>'
-				case ApprovalStatus.APPROVED:
-					return '<span class="text-success">APPROVED</span>'
-				case ApprovalStatus.REJECTED:
-					return '<span class="text-danger">REJECTED</span>'
-				default:
-					return '<span class="text-info">N/A</span>'
-			}
-		}
-	}
+	// static approval() {
+	// 	return (data) => {
+	// 		switch (data) {
+	// 			case ApprovalStatus.PENDING:
+	// 				return '<span class="text-warning">PENDING</span>'
+	// 			case ApprovalStatus.APPROVED:
+	// 				return '<span class="text-success">APPROVED</span>'
+	// 			case ApprovalStatus.REJECTED:
+	// 				return '<span class="text-danger">REJECTED</span>'
+	// 			default:
+	// 				return '<span class="text-info">N/A</span>'
+	// 		}
+	// 	}
+	// }
 
-	static status() {
-		return (data) => {
-			switch (data) {
-				case TransactionStatus.PENDING:
-					return '<span class="badge text-bg-warning">PENDING</span>'
-				case TransactionStatus.SUCCESSFUL:
-					return '<span class="badge text-bg-success">SUCCESSFUL</span>'
-				case TransactionStatus.FAILED:
-					return '<span class="badge text-bg-danger">FAILED</span>'
-				default:
-					return '<i class="text-muted">N/A</i>'
-			}
-		}
-	}
+	// static status() {
+	// 	return (data) => {
+	// 		switch (data) {
+	// 			case TransactionStatus.PENDING:
+	// 				return '<span class="badge text-bg-warning">PENDING</span>'
+	// 			case TransactionStatus.SUCCESSFUL:
+	// 				return '<span class="badge text-bg-success">SUCCESSFUL</span>'
+	// 			case TransactionStatus.FAILED:
+	// 				return '<span class="badge text-bg-danger">FAILED</span>'
+	// 			default:
+	// 				return '<i class="text-muted">N/A</i>'
+	// 		}
+	// 	}
+	// }
 
 	static boolean() {
 		return (data) => {
@@ -66,10 +65,10 @@ export class CellRender {
 
 	static actions(gate?: Gate, { view = true, update = true, trash = true, forceDelete = true } = {}) {
 		return (data, _type, row): string => {
-			const canView = gate?.allow('view', row)
-			const canUpdate = gate?.allow('update', row)
-			const canDelete = gate?.allow('delete', row)
-			const canForceDelete = gate?.admin()
+			const canView = true //gate?.allow('view', row)
+			const canUpdate = true //gate?.allow('update', row)
+			const canDelete = true //gate?.allow('delete', row)
+			const canForceDelete = false // gate?.admin()
 
 			let actions = '<div class="d-inline-flex align-items-center gap-2 rounded-3 bg-body-tertiary p-2" role="group" aria-label="Record actions">'
 			if (canView) {

@@ -1,16 +1,20 @@
-//import { viteStaticCopy } from 'vite-plugin-static-copy'
-
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-	compatibilityDate: '2026-07-28',
+	css: ['@/scss/app.scss'],
+	vue: {
+		compilerOptions: {
+			isCustomElement: (tag) => tag === 'file-pond',
+		},
+	},
+	compatibilityDate: 'latest',
 	app: {
 		head: {
-			title: 'Lagos GHG Registry', // default fallback title
+			title: 'AgroSphere', // default fallback title
 			htmlAttrs: {
 				lang: 'en',
 			},
-			charset: 'utf-16',
-			viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
+			charset: 'utf-8',
+			viewport: 'width=device-width, initial-scale=1',
 			link: [
 				{ rel: 'icon', type: 'image/png', href: '/favicon.png' },
 				{ rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -19,29 +23,40 @@ export default defineNuxtConfig({
 			],
 		},
 	},
+	hooks: {
+		'pages:extend'(pages) {
+			const email = pages.find((page) => page.path === '/verification/email')
+			if (email) email.alias = ['/verify-email']
+			const phone = pages.find((page) => page.path === '/verification/phone')
+			if (phone) phone.alias = ['/verify-phone']
+			const recovery = pages.find((page) => page.path === '/recover')
+			if (recovery) recovery.alias = ['/forgot-password', '/password/reset']
+		},
+	},
 	runtimeConfig: {
 		public: {
-			accessKey: process.env.NUXT_PUBLIC_ACCESS_KEY,
+			api_url: process.env.NUXT_PUBLIC_API_URL,
+			app_url: process.env.NUXT_PUBLIC_APP_URL,
 		},
+	},
+	devServer: {
+		host: '127.0.0.1',
+		port: 3001,
 	},
 	devtools: {
 		enabled: true,
 	},
 	experimental: {
 		decorators: true,
+		inlineErrorRendering: true,
+
 	},
 	vite: {
-		// plugins: [
-		// 	viteStaticCopy({
-		// 		targets: [
-		// 			{
-		// 				src: 'node_modules/intl-tel-input/build/js/utils.js',
-		// 				dest: 'vendor/phone',
-		// 			},
-		// 		],
-		// 	}),
-		// ],
+		server: {
+			allowedHosts: ['web.agro.local'],
+		},
 		optimizeDeps: {
+			entries: ['app/app.vue', 'app/pages/**/*.vue'],
 			include: ['lodash', 'pdfjs-dist/build/pdf.worker.min.mjs'],
 		},
 		css: {
@@ -61,10 +76,6 @@ export default defineNuxtConfig({
 		preset: 'bun',
 	},
 	ssr: false,
-	alias: {
-		'@/*': './app/*',
-		'~/*': './app/*',
-	},
 	// typescript: {
 	// 	typeCheck: true,
 	// },
@@ -76,13 +87,14 @@ export default defineNuxtConfig({
 	bugsnag: {
 		config: {
 			apiKey: process.env.NUXT_BUGSNAG_API_KEY ?? '',
-			enabledReleaseStages: ['production'],
+			enabledReleaseStages: ['development', 'production'],
+			environment: process.env.NUXT_APP_ENV
 		},
 	},
 
 	socialShare: {
-		baseUrl: process.env.NUXT_APP_URL
+		baseUrl: process.env.NUXT_APP_URL,
 	},
 
-	modules: ['@nuxt/image', '@vee-validate/nuxt', 'nuxt-bugsnag', '@nuxt/content', '@nuxt/hints', '@stefanobartoletti/nuxt-social-share'],
+	modules: ['@nuxt/image', '@vee-validate/nuxt', 'nuxt-bugsnag', '@nuxt/content', '@nuxt/hints', '@stefanobartoletti/nuxt-social-share', '@pinia/nuxt'],
 })

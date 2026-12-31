@@ -1,181 +1,149 @@
 <template>
-    <div v-overlay="loading">
-        <div class="input-group mb-3">
-            <Input v-model="address" label="Search an Address" />
-            <button type="button" class="btn btn-primary" @click="onSearchAddress">Search</button>
-        </div>
-        <div ref="view" class="map rounded" :class="state" />
-        <div class="input-group mt-3">
-            <Input type="number" label="Longitude" v-model="value.longitude" class="flex-shrink-1" :state />
-            <button class="btn btn-primary flex-shrink-0" type="button" :disabled="!has_live_location" @click="onGetLocation">
-                <i class="fas fa-location me-1" />
-                <span>Get Live Location</span>
-            </button>
-            <Input type="number" label="Latitude" v-model="value.latitude" class=" flex-shrink-1" :state />
-        </div>
-        <slot name="error" />
-    </div>
+	<div>
+		<div class="d-flex flex-wrap align-items-center justify-content-center gap-2 mb-3">
+			<div v-if="search_enabled" class="input-group flex-fill">
+				<Input id="location-search" v-model="address" label="Search for an address" @keydown.enter.prevent="onSearchAddress" />
+				<button type="button" class="btn btn-alt-primary" :disabled="loading || !address.trim()" @click="onSearchAddress">Search</button>
+			</div>
+			<span v-if="loading" class="spinner-border spinner-border-sm" role="status" aria-label="Locating"></span>
+		</div>
+		<div ref="view" class="map rounded"></div>
+		<div class="d-flex gap-2 align-items-center mt-2">
+			<Input id="latitude" type="number" label="Latitude" step="any" min="-90" max="90" :model-value="value.latitude" :state @update:model-value="onLatitude" class="w-100" />
+			<button class="btn btn-sm btn-alt-primary flex-shrink-0 flex-grow-0" type="button" :disabled="loading" @click="onGetLocation">
+				<i class="fas fa-location-crosshairs" aria-hidden="true"></i>
+			</button>
+			<Input id="longitude" type="number" label="Longitude" step="any" min="-180" max="180" :model-value="value.longitude" :state @update:model-value="onLongitude" class="w-100" />
+
+		</div>
+		<slot name="error" />
+	</div>
 </template>
 
 <script lang="ts">
-import { useGeolocation } from '@vueuse/core'
-import { map, Map, Marker, marker, tileLayer } from 'leaflet'
-import { toValue } from 'vue'
-import { Component, Model, Prop, Ref, Setup, toNative, Vue, Watch } from 'vue-facing-decorator'
-import { useError } from '../composables/useError.js'
-import { useToast } from '../composables/useToast.js'
+import { icon, map, type Map, marker, type Marker, tileLayer } from 'leaflet'
+import iconUrl from 'leaflet/dist/images/marker-icon.png'
+import shadowUrl from 'leaflet/dist/images/marker-shadow.png'
+import { Component, Model, Prop, Ref, toNative, Vue, Watch } from 'vue-facing-decorator'
 import Input from './Input.vue'
 
+export interface Coordinates {
+	latitude: number | ''
+	longitude: number | ''
+}
+
 @Component({
-    components: {
-        Input
-    },
-    emits: ['update:modelValue'],
+	components: { Input },
+	emits: ['update:modelValue'],
 })
 class Location extends Vue {
-    @Prop({ type: String, default: '' })
-    readonly state!: string
+	@Prop({ type: String, default: '' })
+	readonly state!: string
 
-    map!: Map
-    marker!: Marker
+	@Ref('view')
+	readonly view!: HTMLDivElement
 
-    address = ''
+	@Model({ type: Object, required: true })
+	value!: Coordinates
 
-    loading = false
+	map!: Map
+	marker?: Marker
+	keep_zoom = false
+	address = ''
+	loading = false
+	search_enabled = !!import.meta.env.VITE_GEOAPIFY_API
 
-    zoom = 16
+	mounted() {
+		this.map = map(this.view, { zoomAnimation: false }).setView([9.08, 8.68], 6)
+		tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+			referrerPolicy: 'strict-origin',
+			attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+		}).addTo(this.map)
 
-    @Ref('view')
-    readonly view!: HTMLDivElement
+		this.map.on('click', ({ latlng }) => this.onChange(latlng, true))
+		this.onValueChanged()
+	}
 
-    @Model({ type: Object })
-    value!: { latitude: number; longitude: number }
+	beforeUnmount() {
+		this.map.remove()
+	}
 
-    @Setup(() => useGeolocation())
-    readonly geolocation !: ReturnType<typeof useGeolocation>
+	onLatitude(latitude: number | '') {
+		this.value = { ...this.value, latitude }
+	}
 
-    get location() {
-        return this.map?.getCenter()
-    }
+	onLongitude(longitude: number | '') {
+		this.value = { ...this.value, longitude }
+	}
 
-    onChange({ lat, lng }: { lat: number, lng: number }) {
-        this.value = {
-            latitude: lat,
-            longitude: lng,
-        }
-    }
+	onChange({ lat, lng }: { lat: number; lng: number }, keep_zoom = false) {
+		this.keep_zoom = keep_zoom
+		this.value = { latitude: Number(lat.toFixed(7)), longitude: Number(lng.toFixed(7)) }
+	}
 
-    @Watch('value', { deep: true })
-    onValueChanged() {
-        if (this.value) {
-            this.map.setView([this.value.latitude, this.value.longitude], this.zoom)
-            this.marker.setLatLng([this.value.latitude, this.value.longitude])
-        }
-    }
+	@Watch('value')
+	onValueChanged() {
+		const { latitude, longitude } = this.value
+		if (latitude === '' || longitude === '' || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+			this.marker?.remove()
+			this.marker = undefined
+			return
+		}
 
-    get has_live_location() {
-        return Boolean(toValue(this.geolocation?.isSupported) && toValue(this.geolocation?.locatedAt))
-    }
+		const point: [number, number] = [latitude, longitude]
+		if (this.marker) {
+			this.marker.setLatLng(point)
+		} else {
+			this.marker = marker(point, {
+				draggable: true,
+				icon: icon({ iconUrl, shadowUrl, iconSize: [25, 41], iconAnchor: [12, 41] }),
+			}).addTo(this.map)
+			this.marker.on('dragend', () => this.onChange(this.marker!.getLatLng(), true))
+		}
+		if (!this.keep_zoom) this.map.setView(point, Math.max(this.map.getZoom(), 16), { animate: false })
+		this.keep_zoom = false
+	}
 
-    get live_location() {
-        if (!this.has_live_location) {
-            return {
-                latitude: null,
-                longitude: null
-            }
-        }
+	onGetLocation() {
+		if (!navigator.geolocation) return useToast().error('Location is unavailable. Select a point on the map.')
 
-        const coordinates = toValue(this.geolocation?.coords)
+		this.loading = true
+		navigator.geolocation.getCurrentPosition(({ coords }) => {
+			this.loading = false
+			this.onChange({ lat: coords.latitude, lng: coords.longitude })
+		}, () => {
+			this.loading = false
+			useToast().error('Could not get your location. Select a point on the map.')
+		}, { enableHighAccuracy: true, timeout: 15000 })
+	}
 
-        return {
-            latitude: coordinates?.latitude,
-            longitude: coordinates?.longitude
-        }
+	onSearchAddress() {
+		if (this.loading || !this.address.trim()) return
+		this.loading = true
 
-    }
-
-    mounted() {
-        this.geolocation.resume()
-
-        const lat = this.value?.latitude ?? this.live_location.latitude ?? 6.605874
-        const lng = this.value?.longitude ?? this.live_location.longitude ?? 3.349149
-
-        this.map = map(this.view)
-        this.map.setView([lat, lng], this.zoom)
-        this.map.on('click', (e) => {
-            this.onChange(e.latlng)
-            this.marker.setLatLng(e.latlng)
-        })
-
-        tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(this.map)
-
-        this.onChange({ lat, lng })
-
-        this.marker = marker([lat, lng], { draggable: true })
-        this.marker.addTo(this.map)
-        this.marker.on('dragend', (e) => this.onChange(e.target.getLatLng()))
-    }
-
-
-
-    updated() {
-        if (this.value) {
-            this.map.setView([this.value.latitude, this.value.longitude], this.zoom)
-        }
-    }
-
-    unmounted() {
-        this.geolocation.pause()
-        //this.map.destroy()
-    }
-
-    onGetLocation(e) {
-        e.preventDefault()
-
-        const coordinates = toValue(this.geolocation?.coords)
-        if (!coordinates) {
-            return
-        }
-
-        this.value = {
-            longitude: coordinates.longitude,
-            latitude: coordinates.latitude
-        }
-    }
-
-    onSearchAddress() {
-        this.loading = true
-        fetch(`https://api.geoapify.com/v1/geocode/search?text=${this.address}&apiKey=${import.meta.env.VITE_GEOAPIFY_API}`)
-            .then(response => response.json())
-            .then(json => {
-                if (json.features.length > 0) {
-                    const feature = json.features[0]
-                    this.value = {
-                        latitude: feature.properties.lat,
-                        longitude: feature.properties.lon
-                    }
-                } else {
-                    useToast().error('Address not found')
-                }
-            })
-            .catch(e => useError(e, this))
-            .finally(() => this.loading = false)
-    }
+		const params = new URLSearchParams({ text: this.address, apiKey: import.meta.env.VITE_GEOAPIFY_API })
+		fetch(`https://api.geoapify.com/v1/geocode/search?${params}`)
+			.then(response => response.json())
+			.then(({ features }) => {
+				if (!features?.length) return useToast().error('Address not found.')
+				const { lat, lon } = features[0].properties
+				this.onChange({ lat, lng: lon })
+			})
+			.catch(() => useToast().error('Could not search for this address.'))
+			.finally(() => this.loading = false)
+	}
 }
 
 export default toNative(Location)
 </script>
-<style lang="scss">
-@import 'leaflet/dist/leaflet.css';
 
+<style lang="scss" scoped>
 .map {
-    height: 400px;
-    width: 100%;
-    overflow: hidden;
-    isolation: isolate;
+	height: clamp(320px, 43vh, 520px);
+	isolation: isolate;
 }
+</style>
 
-.pe-click {
-    cursor: pointer;
-}
+<style>
+@import 'leaflet/dist/leaflet.css';
 </style>

@@ -1,0 +1,23 @@
+@use 'sass:color';
+@use 'sass:math';
+
+// Bootstrap 5 and OneUI still call global color helpers removed in Sass 2.
+@function red($color) {
+  @return math.round(color.channel($color, 'red', $space: rgb));
+}
+
+@function green($color) {
+  @return math.round(color.channel($color, 'green', $space: rgb));
+}
+
+@function blue($color) {
+  @return math.round(color.channel($color, 'blue', $space: rgb));
+}
+
+@function lighten($color, $amount) {
+  @return color.adjust($color, $lightness: $amount, $space: hsl);
+}
+
+@function darken($color, $amount) {
+  @return color.adjust($color, $lightness: -$amount, $space: hsl);
+}

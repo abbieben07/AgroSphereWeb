@@ -1,14 +1,14 @@
 <template>
 	<NuxtLoadingIndicator />
 	<NuxtLayout>
-		<NuxtPage />
+		<NuxtPage :page-key="route => route.path" />
 	</NuxtLayout>
 </template>
 
 <script lang="ts">
 import { Component, Setup, toNative, Vue } from 'vue-facing-decorator'
 
-const app_short_name = import.meta.env.VITE_APP_SHORT_NAME
+const app_short_name = import.meta.env.VITE_APP_SHORT_NAME || 'AgroSphere'
 
 @Component({})
 class app extends Vue {

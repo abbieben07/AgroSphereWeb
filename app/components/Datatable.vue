@@ -61,7 +61,6 @@ import 'datatables.net-rowgroup-bs5'
 import 'datatables.net-select-bs5'
 //import 'datatables.net-staterestore-bs5'
 
-import { router, usePage } from '@inertiajs/vue3'
 import { merge } from 'lodash'
 import { Component, Prop, Ref, Vue, Watch, toNative } from 'vue-facing-decorator'
 import { useConfirm } from '../composables/useConfirm'
@@ -162,24 +161,7 @@ class Datatable extends Vue {
 				selector: 'td:not(:last-child)',
 				blurable: true,
 			},
-			ajax: {
-				data: (data, settings) => {
-					let api = new DataTable.Api(settings)
-					data.columns.push({
-						data: 'slug',
-					})
-					return merge(data, {
-						trash: false,
-						orderable: api.order().length > 0,
-						scope: 'all',
-					})
-				},
-				method: 'QUERY',
-				headers: {
-					'X-CSRF-TOKEN': usePage().props.csrf_token,
-					XDEBUG_SESSION: 'vsc',
-				},
-			},
+			ajax: { method: 'QUERY' },
 			columnDefs: [
 				{
 					targets: '_all',
@@ -233,14 +215,24 @@ class Datatable extends Vue {
 	deleteRow(data: object, force = false) {
 		//this.datatable.processing(true)
 		this.$http
-			.delete(`${this.datatable.ajax.url()}/editor`, { params: { id: data.id, force } })
+			.delete(`${this.options.ajax.url}/editor`, { params: { id: data.id, force } })
 			.then(() => this.datatable.ajax.reload(null, false))
 			.catch((e: AxiosError) => this.$error(e.response?.data?.message, this))
 		//.finally(() => this.datatable.processing(false))
 	}
 
 	unmounted() {
-		this.datatable.destroy(true)
+		document.removeEventListener('keyup', this.onKeyUp)
+		this.datatable?.destroy(true)
+	}
+
+	onKeyUp(event: KeyboardEvent) {
+		if (event.code !== 'Delete') return
+
+		const rows = this.datatable.rows({ selected: true })
+		for (let i = 0; i < rows.count(); i++) {
+			this.deleteRow(rows.data()[i])
+		}
 	}
 
 	created() {
@@ -255,7 +247,31 @@ class Datatable extends Vue {
 		DataTable.Buttons.jszip(jszip)
 		DataTable.Buttons.pdfMake(pdfmake)
 		setupDataTable(this.view)
-		this.datatable = new DataTable(this.view, merge(this.defaults, this.options))
+		const options = merge(this.defaults, this.options)
+		const ajax = options.ajax
+
+		if (ajax?.url && ajax.method === 'QUERY') {
+			const api = useAxios()
+			options.ajax = (data, callback, settings) => {
+				if (typeof ajax.data === 'function') data = ajax.data(data, settings) ?? data
+				else if (ajax.data) Object.assign(data, ajax.data)
+
+				data.trash ??= false
+				data.scope = this.scope
+				data.orderable = !!data.order?.length
+
+				api.request({ method: ajax.method, url: ajax.url, headers: ajax.headers, data })
+					.then(({ data }) => callback(data))
+					.catch(() => {
+						callback({ draw: data.draw, data: [], recordsTotal: 0, recordsFiltered: 0 })
+						useToast().error('Could not load the table. Please refresh and try again.')
+					})
+			}
+		}
+
+		this.datatable = new DataTable(this.view, options)
+
+		if (options.select) document.addEventListener('keyup', this.onKeyUp)
 
 		this.datatable.on('init.dt', () => {
 			document.querySelectorAll('.dt-search input').forEach((element) => {
@@ -268,52 +284,18 @@ class Datatable extends Vue {
 				element.classList.add('table', 'table-responsive', 'table-bordered')
 			})
 
-			this.datatable.on('click', '.dt-search button', (e) => {
-				e.preventDefault()
-
-				const input = e.currentTarget as HTMLInputElement
-				const search = input.value
-
-				if (search.length > 0) {
-					this.datatable.search(search).draw()
-				}
-			})
-
-			this.datatable.on('keydown', '.dt-search input', (e) => {
-				if (e.key === 'Enter') {
-					const input = e.currentTarget as HTMLInputElement
-					const search = input.value
-
-					if (search.length > 0) {
-						this.datatable.search(search).data()
-						//input.value = ''
-					}
-				}
+			const search = this.datatable.table().container().querySelector('.dt-search')
+			search?.querySelector('button')?.addEventListener('click', () => {
+				this.datatable.search(search.querySelector('input').value).draw()
 			})
 		})
 
-		document.onkeyup = (e) => {
-			if (e.code === 'Delete') {
-				const rows = this.datatable.rows({ selected: true })
-				for (let i = 0; i < rows.count(); i++) {
-					this.deleteRow(rows.data()[i])
-				}
-			}
-		}
-
-		window.onresize = () => this.datatable.responsive.recalc()
-
-		this.datatable.on('preXhr.dt', (e, settings, data) => (data.scope = this.scope))
-
 		this.datatable.on('click', 'a[href]', (e) => {
-			const anchor = e.target.closest('a[href]') as HTMLAnchorElement
-			if (anchor) {
-				e.preventDefault() // Prevent default anchor behavior
-				const route = anchor.href
-				if (route) {
-					router.visit(route)
-				}
-			}
+			const anchor = e.target.closest('a[href]')
+			if (!anchor || anchor.origin !== location.origin || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+
+			e.preventDefault()
+			this.$router.push(anchor.pathname + anchor.search + anchor.hash)
 		})
 
 		this.datatable.on('click', '.delete, .restore', (e: Event) => {

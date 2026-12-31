@@ -2,11 +2,12 @@
     <label :for="$attrs.id" class="text-start text-muted w-100 mb-2">
         {{ label }}
     </label>
-    <div ref="wrapper" class="d-flex items-center justify-content-center gap-1 gap-sm-2 flex-wrap mb-4">
-        <input v-for="(digit, index) in codeDigits" :key="index" type="number" inputmode="numeric" pattern="[0-9]*" class="form-control form-control-lg text-center px-0" :id="`num${index + 1}`" :name="`num${index + 1}`" maxlength="1"
+    <div ref="wrapper" class="d-flex items-center justify-content-center gap-1 gap-sm-2 flex-nowrap mb-3">
+        <input v-for="(digit, index) in codeDigits" :key="index" type="text" :aria-label="'Digit ' + (index + 1)" inputmode="numeric" pattern="[0-9]*" class="form-control form-control-lg text-center px-0" :id="`num${index + 1}`" :name="`num${index + 1}`" :maxlength="index === 0 ? digits : 1"
             autocomplete="one-time-code" :value="digit" @input="onInput(index, $event)" @keydown="onKeydown(index, $event)" @paste="onPaste(index, $event)" @focus="onFocus($event)" :class="state" />
         <slot />
     </div>
+    <slot name="error" />
 
 </template>
 
@@ -88,7 +89,13 @@ class Code extends Vue {
 
     onInput(index: number, event: Event) {
         const input = event.target as HTMLInputElement
-        this.applyDigitsFrom(index, input.value)
+        if (!input.value) {
+            this.codeDigits[index] = ''
+            this.emitValue()
+        } else {
+            this.applyDigitsFrom(index, input.value)
+            input.value = this.codeDigits[index]
+        }
     }
 
     onPaste(index: number, event: ClipboardEvent) {
@@ -98,7 +105,14 @@ class Code extends Vue {
     }
 
     onKeydown(index: number, event: KeyboardEvent) {
-        const allowKeys = ['Tab', 'Shift', 'Meta', 'Control', 'Alt', 'Delete', 'Home', 'End']
+        if (event.metaKey || event.ctrlKey) return
+        if (event.key === 'Delete') {
+            event.preventDefault()
+            this.codeDigits[index] = ''
+            this.emitValue()
+            return
+        }
+        const allowKeys = ['Enter', 'Tab', 'Shift', 'Meta', 'Control', 'Alt', 'Home', 'End']
 
         if (event.key === 'ArrowLeft') {
             event.preventDefault()
@@ -147,6 +161,7 @@ export default toNative(Code)
 <style lang="scss" scoped>
 input {
     width: 50px;
+    min-width: 0;
 
     &[type="number"]::-webkit-outer-spin-button,
     &[type="number"]::-webkit-inner-spin-button {

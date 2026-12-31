@@ -35,11 +35,11 @@
     </div>
 </template>
 <script lang="ts">
+import MenuBar from '@/components/Menu.vue'
+import Footer from '@/layouts/Web/Footer.vue'
+import Header from '@/layouts/Web/Header.vue'
 import Theme from '@/theme/js/main/app'
-import MenuBar from '@/vue/components/Menu.vue'
-import Footer from '@/vue/layouts/Web/Footer.vue'
-import Header from '@/vue/layouts/Web/Header.vue'
-import { MenuItem } from '@/vue/utils/Menu'
+import type { MenuItem } from '@/utils/Menu'
 import { Component, Prop, toNative, Vue } from 'vue-facing-decorator'
 
 @Component({
@@ -61,12 +61,12 @@ class Web extends Vue {
 
     menu: MenuItem[] = [
         {
-            name: 'home.page',
+            to: '/',
             icon: 'fas fa-home',
             label: 'Home',
         },
         {
-            name: 'dashboard.page',
+            to: '/',
             icon: 'fas fa-gauge',
             label: 'Dashboard',
         },

@@ -14,11 +14,11 @@ import type { FilePondElement, FilePondEntry, FilePondFileEntry } from 'filepond
 import { defineFilePond } from 'filepond'
 import { FileMimeTypeValidator, FileSizeValidator, FormPostStore, URLLoader } from 'filepond/extensions'
 //import { ConsoleView } from 'filepond/extensions/console-view.js'
-import PDFPageResource, { pdfPreviewTemplate } from '@/vue/extensions/filepond-pdf-preview'
+import PDFPageResource, { pdfPreviewTemplate } from '@/extensions/filepond-pdf-preview'
 import { locale } from 'filepond/locales/en-gb.js'
 import 'filepond/types/vue'
 import { Component, Emit, Model, Prop, Ref, toNative, Vue } from 'vue-facing-decorator'
-import FilePondInstance, * as Filepond from '../utils/Filepond.js'
+import FilePondInstance, * as Filepond from '../utils/Filepond'
 import ImageEditor from './ImageEditor.vue'
 
 
@@ -116,7 +116,7 @@ class FilePond extends Vue {
         // }
         this.pond.FormPostStore = {
             name: 'file',
-            url: this.route('media.ajax.upload'),
+            url: this.remote ? this.route('media.ajax.upload') : '',
             shouldStore: () => this.remote,
             resolveResponse: {
                 store: ({ value }) => this.resolveStoredPath(value),
@@ -240,5 +240,4 @@ file-pond {
     --default-accent-color: var(--bs-primary);
     --default-border-radius: 0.375rem;
 }
-
 </style>

@@ -17,8 +17,8 @@
 </template>
 
 <script lang="ts">
-import Alert from '@/vue/components/Alert.vue'
-import { ButtonLabel } from '@/vue/utils/Button'
+import Alert from '@/components/Alert.vue'
+import { type ButtonLabel } from '@/utils/Button'
 import { Component, Inject, Prop, Ref, toNative, Vue, Watch } from 'vue-facing-decorator'
 import type { StepButton } from '../utils/Step'
 import Button from './Button.vue'

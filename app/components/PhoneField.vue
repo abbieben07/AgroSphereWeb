@@ -34,7 +34,7 @@ class PhoneField extends Vue {
     @Prop({ type: String })
     readonly label!: string
 
-    @Prop({ type: String, default: 'text' })
+    @Prop({ type: String, default: 'tel' })
     readonly type!: string
 
     get state() {

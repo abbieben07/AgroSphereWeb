@@ -1,6 +1,6 @@
-import { createApp, nextTick } from 'vue'
+import DocumentModalComponent from '@/components/DocumentModal.vue'
 import type Media from '@/models/Media'
-import DocumentModalComponent from '@/vue/components/DocumentModal.vue'
+import { createApp, nextTick } from 'vue'
 
 interface DocumentModalOptions {
 	media: Media

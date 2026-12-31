@@ -1,6 +1,7 @@
 <template>
-    <div class="form-floating select" :class="{ 'select--floating': hasSelectedValue || isFocused }">
+    <div class="form-floating select" :class="{ 'select--floating': hasSelectedValue }">
         <select ref="view" v-bind="$attrs" v-model="value" class="form-select form-select-lg w-100 d-none" :class="state">
+            <option v-if="!$attrs.multiple" value=""></option>
             <slot />
         </select>
         <label v-if="label" :for="$attrs.id">{{ label }}</label>
@@ -9,12 +10,11 @@
 </template>
 
 <script lang="ts">
-import { usePage } from '@inertiajs/vue3'
 import $ from 'jquery'
 import 'jquery-migrate'
 import { cloneDeep, isEqual, merge } from 'lodash'
-//import "select2"
-import Select2, * as select2 from 'select2'
+import Select2 from 'select2'
+import type * as select2 from 'select2'
 import { Component, Emit, Model, Prop, Ref, Vue, toNative } from 'vue-facing-decorator'
 
 @Component({
@@ -52,7 +52,6 @@ class Select extends Vue {
     previousOptions: select2.Options | null = null
     previousValue: string | string[] | number | null = null
     suppressNextValueSync = false
-    isFocused = false
 
     get hasSelectedValue(): boolean {
         if (Array.isArray(this.value)) return this.value.length > 0
@@ -84,66 +83,54 @@ class Select extends Vue {
     }
 
     get defaults(): select2.Options {
+        const api = useAxios()
+
         return {
-            //@ts-ignore
             ajax: {
-                method: 'GET',
-                data: ({ term, page }) => {
-                    return {
-                        search: term,
-                        page: page || 1,
-                        number: 10,
-                        offset: ((page || 1) - 1) * 10,
-                    }
-                },
                 delay: 250,
-                cache: !import.meta.env.VITE_APP_DEBUG, //true,
-                headers: {
-                    //@ts-ignore
-                    'X-CSRF-TOKEN': usePage().props.csrf_token,
-                    XDEBUG_SESSION: 'vsc',
-                },
-                processResults: (data) => ({
-                    results: data.results.map(({ id, text, ...rest }) => ({
-                        id,
-                        text,
-                        _resultId: `result-${id}`,
-                        ...rest,
-                    })),
-                    pagination: data.pagination || {},
+                data: ({ term, page = 1 }) => ({
+                    search: term,
+                    number: 10,
+                    offset: (page - 1) * 10,
                 }),
+                transport: ({ url, data }, success, failure) => {
+                    const controller = new AbortController()
+
+                    api.get(url!, { params: data, signal: controller.signal })
+                        .then(({ data }) => success(data))
+                        .catch(() => {
+                            if (!controller.signal.aborted) failure()
+                        })
+
+                    return { abort: () => controller.abort() }
+                },
             },
             allowClear: true,
             debug: import.meta.env.VITE_APP_DEBUG,
             theme: 'bootstrap-5',
             placeholder: '',
-            minimumResultsForSearch: !this.options.ajax ? Infinity : 5,
-            //@ts-ignore
-            templateResult: ({ text, id, title }) => $(`<span>${title ?? text}</span>`),
-            //@ts-ignore
-            templateSelection: ({ text, id, title }) => $(`<span>${title ?? text}</span>`),
+            minimumResultsForSearch: this.options?.ajax ? 0 : Infinity,
         }
     }
 
     mounted() {
-        $(() => this.createSelect2())
+        this.createSelect2()
     }
 
     createSelect2() {
         //@ts-ignore
-        Select2()
+        Select2(window, $)
 
         let opts: select2.Options = merge(this.defaults, this.options)
-        if (opts.ajax === null) {
-            delete opts.templateSelection
-            delete opts.templateResult
+        if (!this.options?.ajax) {
+            delete opts.ajax
         }
 
         this.select2 = $(this.view).select2(opts)
         this.initialize(opts)
 
         if (this.value)
-            this.select2.val(this.value)
+            this.select2.val(this.value).trigger('change.select2')
 
         this.select2.on('change.select2', () => {
             const selected = this.select2.val()
@@ -153,15 +140,6 @@ class Select extends Vue {
             }
         })
 
-        this.select2.on('select2:open', () => {
-            this.isFocused = true
-        })
-
-        this.select2.on('select2:close', () => {
-            this.isFocused = false
-        })
-
-        $('.select2-selection').addClass('d-flex flex-column justify-content-center')
         this.previousOptions = cloneDeep(this.options)
         this.previousValue = cloneDeep(this.value)
     }
@@ -214,12 +192,14 @@ class Select extends Vue {
                 this.select2.val([...this.value])
             } else {
                 this.createOption(this.value, this.value)
-                this.select2.val(this.value)
+                this.select2.val(this.value).trigger('change.select2')
             }
         }
     }
 
     createOption(text, id) {
+        if (Array.from(this.view.options).some(option => option.value === String(id))) return
+
         let option = new Option(text, id, false, true)
         this.select2.append(option)
     }
@@ -234,6 +214,7 @@ export default toNative(Select)
 </script>
 
 <style lang="scss">
+@use '@/theme/scss/legacy-colors' as *;
 @import '@/scss/variables';
 @import '@/theme/scss/main';
 @import 'select2/src/scss/core';
@@ -242,10 +223,6 @@ export default toNative(Select)
 
 .select2 {
     width: 100% !important;
-}
-
-.select2-selection {
-    min-height: 56px !important;
 }
 
 .select2-selection__placeholder {
@@ -258,27 +235,25 @@ export default toNative(Select)
     }
 
     > .select2-container .select2-selection {
-        min-height: 56px;
-        padding: 1.35rem 0.75rem 0.35rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: $form-floating-height;
+        padding-left: $form-floating-padding-x;
     }
 
-    > .select2-container + label {
-        z-index: 2;
-        pointer-events: none;
-        white-space: nowrap;
-        transition: transform 0.1s ease-in-out, font-size 0.1s ease-in-out;
+    > label {
+        height: $form-floating-height;
+        max-width: calc(100% - 2.5rem);
     }
 
-    &:not(.select--floating) > .select2-container + label {
-        top: 50%;
-        padding-top: 0;
-        padding-bottom: 0;
-        transform: translateY(-50%);
-        font-size: 1rem;
+    &:not(.select--floating) > label {
+        transform: none;
     }
 
-    &.select--floating > .select2-container + label {
-        transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+    &.select--floating > .select2-container .select2-selection {
+        padding-top: $form-floating-input-padding-t;
+        padding-bottom: $form-floating-input-padding-b;
     }
 }
 

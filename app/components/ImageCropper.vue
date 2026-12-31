@@ -75,8 +75,8 @@
 </template>
 
 <script lang="ts">
-import Col from '@/vue/components/Col.vue'
-import Row from '@/vue/components/Row.vue'
+import Col from '@/components/Col.vue'
+import Row from '@/components/Row.vue'
 import { useDropZone } from '@vueuse/core'
 import type { CropperOptions } from 'cropperjs'
 import Cropper from 'cropperjs'

@@ -6,7 +6,7 @@
             <a class="fw-semibold text-dual text-truncate">
                 <span class="smini-visible">
                     <!-- <i class="fa fa-circle-notch text-primary"></i> -->
-                    <img class="img-icon" src="@/images/logo/white.png" alt="logo" />
+                    <img class="img-icon" src="#" alt="logo" />
                 </span>
                 <span class="smini-hide fs-5 tracking-wider pushback">
                     {{ app_name }}
@@ -55,7 +55,7 @@
         <div class="js-sidebar-scroll">
             <!-- Side Navigation -->
             <div class="content-side">
-                <MenuList :menu="menu" />
+                <MenuList :menu="menu" :admin="$auth?.user" />
             </div>
             <!-- END Side Navigation -->
         </div>
@@ -64,11 +64,10 @@
 </template>
 
 <script lang="ts">
-import { hasRole, Role } from '@/models/User'
-import MenuList from '@/vue/components/Menu.vue'
-import { MenuItem } from '@/vue/utils/Menu'
-import { usePage } from '@inertiajs/vue3'
-import { Component, Setup, toNative, Vue } from 'vue-facing-decorator'
+import MenuList from '@/components/Menu.vue'
+import { hasRole, Role } from '@/models/Admin'
+import type { MenuItem } from '@/utils/Menu'
+import { Component, toNative, Vue } from 'vue-facing-decorator'
 
 @Component({
     components: {
@@ -76,9 +75,6 @@ import { Component, Setup, toNative, Vue } from 'vue-facing-decorator'
     },
 })
 class SidebarLeft extends Vue {
-    @Setup(() => usePage())
-    readonly page!: ReturnType<typeof usePage>
-
     get app_name() {
         return import.meta.env.VITE_APP_NAME
     }
@@ -86,8 +82,23 @@ class SidebarLeft extends Vue {
     menu: MenuItem[] = [
         {
             label: 'Dashboard',
-            name: 'dashboard.page',
+            to: '/',
             icon: 'fas fa-gauge',
+        },
+        {
+            label: 'Farms',
+            to: '/farms',
+            icon: 'fas fa-tractor',
+            submenu: [
+                {
+                    label: 'Farms',
+                    to: '/farms'
+                },
+                {
+                    label: 'Create farm',
+                    to: '/farm/create'
+                }
+            ]
         },
 
         // {
@@ -615,12 +626,12 @@ class SidebarLeft extends Vue {
         },
         {
             label: 'Profile',
-            name: 'profile.page.single',
+            to: '/profile',
             icon: 'far fa-user',
             submenu: [
                 {
                     label: 'My Profile',
-                    name: 'profile.page.single',
+                    to: '/profile',
                 },
                 {
                     label: 'My Notifications',
@@ -654,7 +665,7 @@ class SidebarLeft extends Vue {
     ]
 
     created() {
-        if (hasRole(this.$auth.user, Role.ADMIN) && (import.meta.env.VITE_APP_ENV === 'local' || import.meta.env.VITE_APP_ENV === 'development')) {
+        if (hasRole(this.$auth?.user, Role.ADMIN) && (import.meta.env.VITE_APP_ENV === 'local' || import.meta.env.VITE_APP_ENV === 'development')) {
             this.menu.push(
                 {
                     label: 'Development Tools',

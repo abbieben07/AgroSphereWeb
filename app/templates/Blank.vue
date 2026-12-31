@@ -1,84 +1,56 @@
 <template>
-
-    <Head :title="title" />
-    <div v-bind="$attrs" id="page-container" class="enable-page-overlay side-scroll page-header-fixed page-header-dark main-content-narrow remember-theme">
-        <Header />
-        <main id="main-container">
-            <div v-if="banner" class="bg-body-light">
-                <div class="content content-full">
-                    <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center py-2">
-                        <div class="flex-grow-1">
-                            <h1 id="page-title" class="h3 fw-bold mb-2">{{ title }} - {{ app_name }}</h1>
-                        </div>
-                        <nav class="flex-shrink-0 mt-3 mt-sm-0 ms-sm-3" aria-label="breadcrumb">
-                            <Breadcrumbs :breadcrumbs="$page.props.breadcrumbs" />
-                        </nav>
-                    </div>
-                </div>
-            </div>
-            <slot name="banner" />
-            <slot name="top" />
-            <div class="content">
-                <slot />
-            </div>
-        </main>
-        <Footer />
-    </div>
+	<div class="d-flex flex-column min-vh-100">
+		<Head>
+			<Title>{{ title }}</Title>
+		</Head>
+		<header class="bg-primary-dark text-white">
+			<div class="container d-flex align-items-center gap-3 py-3">
+				<strong class="fs-4 me-auto">
+					<img src="@/assets/images/agrosphere.svg" width="28" height="28" alt="" />
+					AgroSphere
+				</strong>
+				<span class="d-none d-sm-inline text-truncate">{{ user.firstname }}</span>
+				<button type="button" class="btn btn-outline-light btn-sm" :disabled="loading" @click="logout">Log out</button>
+			</div>
+		</header>
+		<main class="content flex-grow-1 py-4">
+			<p v-if="logout_error" class="alert alert-danger" role="alert">{{ logout_error }}</p>
+			<slot name="banner" />
+			<slot name="top" />
+			<slot />
+		</main>
+		<footer class="container border-top py-3 text-secondary small">AgroSphere © {{ year }}</footer>
+	</div>
 </template>
-
 <script lang="ts">
-import Theme from '@/theme/js/main/app'
-import Breadcrumbs from '@/vue/components/Breadcrumbs.vue'
-import Footer from '@/vue/layouts/Blank/Footer.vue'
-import Header from '@/vue/layouts/Blank/Header.vue'
-import { Head } from '@inertiajs/vue3'
-import { Component, Prop, toNative, Vue } from 'vue-facing-decorator'
+import { useUserStore } from '@/stores/user'
+import { Component, Prop, Setup, Vue, toNative } from 'vue-facing-decorator'
 
-@Component({
-    components: {
-        Header,
-        Footer,
-        Head,
-        Breadcrumbs,
-    },
-    inheritAttrs: false,
-})
+@Component
 class Blank extends Vue {
-    loading = true
-    oneui!: Theme
+	@Setup(() => useUserStore())
+	readonly user!: ReturnType<typeof useUserStore>
 
-    @Prop({ type: String, required: false })
-    readonly title!: string
+	@Prop({ type: String, required: true })
+	readonly title!: string
 
-    @Prop({ type: Boolean, default: true })
-    readonly banner!: boolean
+	year = new Date().getFullYear()
+	loading = false
+	logout_error = ''
 
-    get app_name() {
-        return import.meta.env.VITE_APP_NAME
-    }
+	logout() {
+		if (this.loading) return
+		this.logout_error = ''
+		this.loading = true
 
-    mounted() {
-        this.oneui = new Theme({ darkMode: 'off' })
-        this.loading = false
-    }
+		useAxios().post('/logout', {})
+			.then(() => {
+				this.user.$reset()
+				return this.$router.replace('/login')
+			})
+			.catch(() => this.logout_error = 'Could not confirm logout. Please try again.')
+			.finally(() => this.loading = false)
+	}
 }
-
 export default toNative(Blank)
 </script>
-
-<style lang="scss">
-.wrapper {
-    background-color: rgba(0, 0, 0, 0.7);
-}
-
-body {
-    //background-image: ;
-    background-origin: content-box;
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
-}
-</style>
-<style lang="scss">
-@import '../../scss/app.scss';
-</style>

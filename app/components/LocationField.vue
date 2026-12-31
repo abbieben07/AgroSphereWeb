@@ -1,5 +1,5 @@
 <template>
-    <Location :label :name :type :state v-model="value">
+    <Location :label :name :type :state :model-value="value" @update:model-value="onValueChanged">
         <template #error>
             <Errors :errors="field?.errors?.value ?? []" />
         </template>
@@ -10,7 +10,7 @@
 import { useField } from 'vee-validate'
 import { Component, Model, Prop, Setup, Vue, toNative } from 'vue-facing-decorator'
 import Errors from './Errors.vue'
-import Location from './Location.vue'
+import Location, { type Coordinates } from './Location.vue'
 
 @Component({
     components: {
@@ -20,11 +20,11 @@ import Location from './Location.vue'
     emits: ['update:modelValue'],
 })
 class LocationField extends Vue {
-    @Setup((props) => useField<string | number>(props.name, props.rules, { initialValue: props.modelValue, label: props.label, type: props.type, syncVModel: true, validateOnValueUpdate: true }))
+    @Setup((props) => useField<Coordinates>(props.name, props.rules, { initialValue: props.modelValue, label: props.label, type: props.type, syncVModel: true, validateOnValueUpdate: true }))
     readonly field!: ReturnType<typeof useField>
 
     @Model({ type: Object })
-    value!: { latitude: number; longitude: number }
+    value!: Coordinates
 
     @Prop({ type: String })
     readonly name!: string
@@ -37,6 +37,11 @@ class LocationField extends Vue {
 
     @Prop({ type: String, default: 'text' })
     readonly type!: string
+
+    onValueChanged(value: Coordinates) {
+        this.value = value
+        this.field.setValue(value)
+    }
 
     get state() {
         if (!this.field?.meta.dirty && !this.field?.meta.validated)

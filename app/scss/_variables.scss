@@ -1,3 +1,4 @@
+@use 'sass:color';
 // Bootstrap Color Scheme - GHG Registry Eco Theme (Regenerated)
 
 // Base neutrals
@@ -29,8 +30,8 @@ $accent-10: #fafafa; // Ultra-light neutral background
 //$border: #e0e0e0; // Subtle grey borders
 
 // Derived tones for states and hovers
-$primary-dark: darken($primary, 12%);
-$primary-darker: darken($primary, 22%);
+$primary-dark: color.adjust($primary, $lightness: -12%, $space: hsl);
+$primary-darker: color.adjust($primary, $lightness: -22%, $space: hsl);
 $primary-faint: #edf7ed; // Light eco background for cards/forms
 
 // Bootstrap theme-colors map

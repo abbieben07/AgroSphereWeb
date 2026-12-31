@@ -190,8 +190,8 @@
     <!-- END Header -->
 </template>
 <script lang="ts">
-import Alert from '@/vue/components/Alert.vue'
-import { Component, toNative, Vue, Ref, Watch } from 'vue-facing-decorator'
+import Alert from '@/components/Alert.vue'
+import { Component, Ref, toNative, Vue, Watch } from 'vue-facing-decorator'
 
 @Component({})
 class Header extends Vue {

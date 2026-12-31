@@ -8,9 +8,9 @@
 </template>
 
 <script lang="ts">
+import { useConfirm } from '@/composables/useConfirm'
+import { useToast } from '@/composables/useToast'
 import type Model from '@/models/Model'
-import { useConfirm } from '@/vue/composables/useConfirm'
-import { useToast } from '@/vue/composables/useToast'
 import { Component, Emit, Prop, toNative, Vue } from 'vue-facing-decorator'
 import Can from '../Can.vue'
 

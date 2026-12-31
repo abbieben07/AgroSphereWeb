@@ -11,20 +11,16 @@
 import { useField } from 'vee-validate'
 import { Component, Model, Prop, Setup, Vue, toNative } from 'vue-facing-decorator'
 import Errors from './Errors.vue'
-import Field from './Field.vue'
 import Shapefile from './Shapefile.vue'
 
 @Component({
 	components: {
 		Errors,
-		Field,
 		Shapefile,
 	},
 })
 class ShapefileField extends Vue {
-	shapefile2!: any
-
-	@Setup((props) => useField<string | number>(props.name, props.rules, { initialValue: props.modelValue, label: props.label, type: props.type, syncVModel: true }))
+	@Setup((props) => useField<GeoJSON.Feature<GeoJSON.Polygon> | null>(props.name, props.rules, { initialValue: props.modelValue, label: props.label, type: props.type, syncVModel: true }))
 	readonly field!: ReturnType<typeof useField>
 
 	@Model({ type: Object, default: null })

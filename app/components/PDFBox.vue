@@ -5,9 +5,9 @@
     <div ref="container" style="height: 80dvh" :class="$attrs.class" />
 </template>
 <script lang="ts">
-import Col from '@/vue/components/Col.vue'
-import Progressbar from '@/vue/components/Progressbar.vue'
-import Row from '@/vue/components/Row.vue'
+import Col from '@/components/Col.vue'
+import Progressbar from '@/components/Progressbar.vue'
+import Row from '@/components/Row.vue'
 //import PDFJSExpress from '@pdftron/pdfjs-express-viewer'
 import NutrientViewer, { Instance } from '@nutrient-sdk/viewer'
 import { Component, Prop, Ref, Vue, toNative } from 'vue-facing-decorator'

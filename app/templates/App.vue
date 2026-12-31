@@ -1,6 +1,6 @@
 <template>
 
-    <Head :title="title" />
+    <Head><Title>{{ title }}</Title></Head>
     <div v-bind="$attrs" id="page-container" class="sidebar-o sidebar-dark enable-page-overlay side-scroll page-header-fixed page-header-dark main-content-narrow side-trans-enabled remember-theme">
         <SidebarLeft />
         <Header />
@@ -15,7 +15,7 @@
                         <div class="d-flex justify-content-between">
                             <span class="text-muted text-uppercase">{{ app_name }}</span>
                             <nav class="flex-grow-1 d-flex justify-content-end" aria-label="breadcrumb">
-                                <Breadcrumbs :breadcrumbs="$page.props.breadcrumbs" />
+                                <!-- <Breadcrumbs :breadcrumbs="$page.props.breadcrumbs" /> -->
                             </nav>
                         </div>
                         </Col>
@@ -30,7 +30,6 @@
             <Alert ref="alert" class="alert-dismissible fade" :class="`alert-${flash.type}`" :action="flash.action" :label="flash.label">
                 {{ flash.message }}
             </Alert>
-            <Security />
             <div class="content">
                 <slot />
             </div>
@@ -40,28 +39,24 @@
 </template>
 
 <script lang="ts">
+import Alert from '@/components/Alert.vue'
+import Breadcrumbs from '@/components/Breadcrumbs.vue'
+import Col from '@/components/Col.vue'
+import Row from '@/components/Row.vue'
+import Footer from '@/layouts/App/Footer.vue'
+import Header from '@/layouts/App/Header.vue'
+import SidebarLeft from '@/layouts/App/SidebarLeft.vue'
 import Theme from '@/theme/js/main/app'
-import Alert from '@/vue/components/Alert.vue'
-import Breadcrumbs from '@/vue/components/Breadcrumbs.vue'
-import Col from '@/vue/components/Col.vue'
-import Row from '@/vue/components/Row.vue'
-import Footer from '@/vue/layouts/App/Footer.vue'
-import Header from '@/vue/layouts/App/Header.vue'
-import SidebarLeft from '@/vue/layouts/App/SidebarLeft.vue'
-import Security from '@/widgets/profile/Security.vue'
-import { Head, usePage } from '@inertiajs/vue3'
 import $ from 'jquery'
-import { Component, Prop, Ref, Setup, Vue, toNative } from 'vue-facing-decorator'
+import { Component, Prop, Ref, Vue, toNative } from 'vue-facing-decorator'
 
 @Component({
     components: {
         SidebarLeft,
         Header,
         Footer,
-        Head,
         Breadcrumbs,
         Alert,
-        Security,
         Row,
         Col
     },
@@ -77,14 +72,16 @@ class App extends Vue {
     @Prop({ type: Boolean, default: true })
     readonly banner!: boolean
 
-    @Setup(() => usePage())
-    readonly page!: ReturnType<typeof usePage>
-
     @Ref('alert')
     readonly alert!: InstanceType<typeof Alert>
 
     get flash() {
-        return this.page.props.flash
+        return {
+            message: '',
+            type: 'info',
+            action: null,
+            label: null
+        }
     }
 
     idleRefreshTimeout = 1000 * 60 * 15

@@ -6,8 +6,8 @@
 </template>
 
 <script lang="ts">
-import Model from '@/models/Model'
-import { type ButtonLabel } from '@/vue/utils/Button'
+import type Model from '@/models/Model'
+import { type ButtonLabel } from '@/utils/Button'
 import { Component, Prop, Vue, toNative } from 'vue-facing-decorator'
 
 @Component({})
